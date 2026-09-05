@@ -29,7 +29,6 @@ const INITIAL: PanelState = {
   rows: 3,
   cols: 4,
   cards: 18,
-  minDifferent: 3,
   palette: ROTATE,
   headline: "Bingo Musical",
   occasion: "",
@@ -53,8 +52,8 @@ export function Studio() {
   const cardsPerPage = deck && deck.rows * deck.cols >= 16 ? 1 : 2;
   const pageCount = deck ? Math.ceil(deck.cards.length / cardsPerPage) : 0;
   const audit = useMemo(
-    () => (deck ? auditDeck(deck, songs.length, panel.minDifferent) : null),
-    [deck, songs.length, panel.minDifferent],
+    () => (deck ? auditDeck(deck, songs.length) : null),
+    [deck, songs.length],
   );
 
   // First paint starts from the sample playlist so the studio is never empty.
@@ -118,7 +117,6 @@ export function Studio() {
           cards: panel.cards,
           size: panel.size,
           ...(panel.customShape ? { rows: panel.rows, cols: panel.cols } : {}),
-          minDifferentSongs: panel.minDifferent,
         }),
       );
     } catch (cause) {
@@ -154,11 +152,7 @@ export function Studio() {
         <main className={styles.preview} ref={preview}>
           <div className={styles.column} style={{ width: PAGE_WIDTH * scale }}>
             {deck && audit ? (
-              <AuditPanel
-                audit={audit}
-                minDifferent={panel.minDifferent}
-                songsPerCard={deck.songsPerCard}
-              />
+              <AuditPanel audit={audit} songsPerCard={deck.songsPerCard} />
             ) : null}
             {deck ? (
               <div

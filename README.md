@@ -33,30 +33,34 @@ import { generateDeck, validateDeck } from "@/core";
 const deck = generateDeck({
   songs: [{ title: "Dancing Queen", artist: "ABBA" } /* ... */],
   cards: 18,
-  size: "medium",          // small 3x3 (6 songs), medium 3x4 (9), large 4x5 (16)
-  minDifferentSongs: 3,    // any two cards differ by at least this many
+  size: "medium",     // small 3x3 (6 songs), medium 3x4 (9), large 4x5 (16)
 });
 
-deck.worstOverlap;                // 3 -> the closest pair still differs by 6 songs
-validateDeck(deck);               // [] -> nothing to report
+deck.worstOverlap;        // 3 -> the closest pair still differs by 6 songs
+deck.minDifferentSongs;   // 3 -> the floor this deck was checked against
+validateDeck(deck);       // [] -> nothing to report
 ```
 
 `rows` and `cols` override the preset for any board you like, and `freeCellPerRow: false` fills
 every cell with a song.
 
-The generator refuses impossible requests instead of quietly producing a bad deck. Two cards of
-N songs drawn from a pool of P always share at least `2N - P` of them, so with 10 songs and 9 per
-card no pair can differ by 3 — that throws `IMPOSSIBLE_DISTINCTNESS` with the number of songs you
-would need to add.
+`minDifferentSongs` defaults to `"auto"`: it asks for three when the playlist can afford it and
+relaxes when it cannot, so a short playlist degrades instead of failing. Pass a number to demand
+one yourself, and the generator refuses impossible requests instead of quietly producing a bad
+deck. Two cards of N songs drawn from a pool of P always share at least `2N - P` of them, so with
+10 songs and 9 per card no pair can differ by 3: that throws `IMPOSSIBLE_DISTINCTNESS` with the
+number of songs you would need to add.
 
 ## How the deck is built
 
 Cards are chosen one at a time. For each card the generator draws thousands of candidate song
-sets, biased toward the songs used least so far, and keeps the candidate that shares the fewest
-songs with the cards already placed — stopping early once a candidate reaches the overlap you
-would expect from chance anyway. Songs are handled as indexes into a `Uint8Array` membership mask
-because the search runs millions of comparisons; on a 32-song playlist an 18-card deck takes a
-couple of milliseconds.
+sets, biased toward the songs used least so far, and keeps the one that shares the fewest songs
+with the cards already placed. It stops early only on a candidate nothing could beat — the
+overlap the pool size makes unavoidable — and otherwise spends the whole budget, because
+settling for "good enough" is measurably worse: over 30 runs of an 18-card deck, giving up early
+left 2 decks at an overlap of 4, while the full search reached 3 every time. Songs are handled as
+indexes into a `Uint8Array` membership mask since the search runs millions of comparisons; a deck
+takes about 170ms.
 
 Randomness comes from the platform CSPRNG (`crypto.getRandomValues`), drawn in blocks of 4096
 words so per-value calls do not dominate the run.

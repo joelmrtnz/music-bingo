@@ -4,7 +4,6 @@ import styles from "./AuditPanel.module.css";
 
 interface Props {
   readonly audit: DeckAudit;
-  readonly minDifferent: number;
   readonly songsPerCard: number;
 }
 
@@ -14,7 +13,7 @@ interface Check {
   readonly failed: boolean;
 }
 
-export function AuditPanel({ audit, minDifferent, songsPerCard }: Props) {
+export function AuditPanel({ audit, songsPerCard }: Props) {
   const broke = (code: string) => audit.issues.some((issue) => issue.code === code);
 
   const checks: Check[] = [
@@ -39,8 +38,10 @@ export function AuditPanel({ audit, minDifferent, songsPerCard }: Props) {
       failed: broke("IDENTICAL_CARDS"),
     },
     {
-      label: "Dos cartones difieren en al menos " + minDifferent + " canciones",
-      detail: "el par más parecido difiere en " + audit.minDifferent,
+      label: "Los cartones son lo más distintos posible",
+      detail:
+        "el par más parecido difiere en " + audit.minDifferent + " de " + songsPerCard +
+        " canciones",
       failed: broke("CARDS_TOO_SIMILAR"),
     },
     {

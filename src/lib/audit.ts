@@ -15,7 +15,7 @@ export interface DeckAudit {
 const key = (song: Song) => song.title + " :: " + song.artist;
 
 /** Measures a finished deck so the numbers behind the rules can be shown. */
-export function auditDeck(deck: Deck, songsAvailable: number, minDifferentSongs = 3): DeckAudit {
+export function auditDeck(deck: Deck, songsAvailable: number): DeckAudit {
   const sets = deck.cards.map(
     (card) => new Set(card.cells.filter((cell): cell is Song => cell !== null).map(key)),
   );
@@ -50,6 +50,6 @@ export function auditDeck(deck: Deck, songsAvailable: number, minDifferentSongs 
     songsAvailable,
     leastUsed: counts.length === 0 ? 0 : Math.min(...counts),
     mostUsed: counts.length === 0 ? 0 : Math.max(...counts),
-    issues: validateDeck(deck, { minDifferentSongs }),
+    issues: validateDeck(deck, { minDifferentSongs: deck.minDifferentSongs }),
   };
 }

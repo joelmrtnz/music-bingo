@@ -114,6 +114,10 @@
   gap: 10px;
 }
 
+.half {
+  flex: 0 1 calc(50% - 5px);
+}
+
 .sizes {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -292,4 +296,14 @@
   cursor: not-allowed;
   box-shadow: none;
   transform: none;
+}
+
+/* The panel only scrolls on its own on wide screens; below that the page
+   scrolls normally, so the bar has nothing to stick to and its opaque backing
+   just reads as a lighter patch over the page texture. */
+@media (max-width: 980px) {
+  .actions {
+    position: static;
+    background: none;
+  }
 }

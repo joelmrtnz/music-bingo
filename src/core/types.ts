@@ -22,6 +22,8 @@ export interface Deck {
   readonly duplicatesRemoved: number;
   /** Highest number of songs any two cards have in common. */
   readonly worstOverlap: number;
+  /** The distinctness floor this deck was built and checked against. */
+  readonly minDifferentSongs: number;
 }
 
 export type BoardSize = "small" | "medium" | "large";

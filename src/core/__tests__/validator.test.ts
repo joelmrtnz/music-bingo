@@ -20,6 +20,7 @@ const deck = (cards: Card[]): Deck => ({
   songsPerCard: 9,
   duplicatesRemoved: 0,
   worstOverlap: 0,
+  minDifferentSongs: 3,
 });
 
 const healthy = card(1, [1, 2, 3, null, 4, null, 5, 6, null, 7, 8, 9]);

@@ -12,17 +12,25 @@ export interface GenerateOptions {
   readonly cols?: number;
   /** One free cell per row keeps every row worth the same when calling a line. */
   readonly freeCellPerRow?: boolean;
-  /** Minimum number of songs any two cards must NOT share. */
-  readonly minDifferentSongs?: number;
+  /**
+   * Minimum number of songs any two cards must NOT share. "auto" (the default)
+   * asks for three when the playlist can afford it and relaxes when it cannot,
+   * so a short playlist degrades instead of failing.
+   */
+  readonly minDifferentSongs?: number | "auto";
   /** How many candidate cards to try before settling for the best one seen. */
   readonly candidatesPerCard?: number;
 }
 
 const DEFAULTS = {
   freeCellPerRow: true,
-  minDifferentSongs: 3,
+  minDifferentSongs: "auto",
   candidatesPerCard: 5000,
 } as const;
+
+/** What "auto" aims for when the playlist is long enough to allow it. */
+const PREFERRED_DIFFERENCE = 3;
+
 
 const key = (song: Song) => song.title + " :: " + song.artist;
 
@@ -69,8 +77,14 @@ export function generateDeck(options: GenerateOptions): Deck {
   // least 2N - P of them, so the request can be impossible before we start.
   const forcedOverlap = Math.max(0, 2 * songsPerCard - poolSize);
   const bestPossibleDifference = songsPerCard - forcedOverlap;
-  if (settings.cards > 1 && bestPossibleDifference < settings.minDifferentSongs) {
-    const missing = songsPerCard + settings.minDifferentSongs - poolSize;
+
+  const minDifferent =
+    settings.minDifferentSongs === "auto"
+      ? Math.max(1, Math.min(PREFERRED_DIFFERENCE, bestPossibleDifference))
+      : settings.minDifferentSongs;
+
+  if (settings.cards > 1 && bestPossibleDifference < minDifferent) {
+    const missing = songsPerCard + minDifferent - poolSize;
     throw new BingoError(
       "IMPOSSIBLE_DISTINCTNESS",
       "Two cards of " + songsPerCard + " songs can differ by at most " +
@@ -79,7 +93,12 @@ export function generateDeck(options: GenerateOptions): Deck {
     );
   }
 
-  const picks = selectSongSets(poolSize, songsPerCard, settings);
+  const picks = selectSongSets(poolSize, songsPerCard, {
+    cards: settings.cards,
+    minDifferentSongs: minDifferent,
+    candidatesPerCard: settings.candidatesPerCard,
+    forcedOverlap,
+  });
   const cards: Card[] = picks.map((indexes, index) => ({
     number: index + 1,
     rows,
@@ -99,11 +118,12 @@ export function generateDeck(options: GenerateOptions): Deck {
     songsPerCard,
     duplicatesRemoved: removed,
     worstOverlap: worstOverlap(picks),
+    minDifferentSongs: minDifferent,
   };
 
   // The generator audits its own output: a deck that breaks a rule never
   // reaches the printer.
-  const issues = validateDeck(deck, { minDifferentSongs: settings.minDifferentSongs });
+  const issues = validateDeck(deck, { minDifferentSongs: minDifferent });
   if (issues.length > 0) {
     throw new BingoError("GENERATOR_FAILED", issues.map((issue) => issue.message).join(" "));
   }
@@ -118,12 +138,19 @@ export function generateDeck(options: GenerateOptions): Deck {
 function selectSongSets(
   poolSize: number,
   songsPerCard: number,
-  settings: { cards: number; minDifferentSongs: number; candidatesPerCard: number },
+  settings: {
+    cards: number;
+    minDifferentSongs: number;
+    candidatesPerCard: number;
+    forcedOverlap: number;
+  },
 ): number[][] {
   const maxShared = songsPerCard - settings.minDifferentSongs;
-  // Two random cards of N songs from a pool of P share about N*N/P songs, so
-  // that is a realistic target to stop searching at.
-  const target = Math.max(0, Math.min(maxShared, Math.ceil((songsPerCard * songsPerCard) / poolSize)));
+  // Cards are made as unlike each other as the playlist allows, so the search
+  // stops early only on a candidate nothing could beat: the overlap the pool
+  // size makes unavoidable. Otherwise it spends the whole budget, which is
+  // what the extra distinctness is worth on a 32-song playlist.
+  const target = settings.forcedOverlap;
 
   const usage = new Int32Array(poolSize);
   const rank = new Float64Array(poolSize);

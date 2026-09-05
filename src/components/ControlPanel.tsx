@@ -16,7 +16,6 @@ export interface PanelState {
   readonly rows: number;
   readonly cols: number;
   readonly cards: number;
-  readonly minDifferent: number;
   readonly palette: PaletteChoice;
   readonly headline: string;
   readonly occasion: string;
@@ -179,7 +178,7 @@ export function ControlPanel({
         ) : null}
 
         <div className={styles.pair}>
-          <label className={styles.field}>
+          <label className={`${styles.field} ${styles.half}`}>
             <span>Cartones</span>
             <input
               className={styles.input}
@@ -188,17 +187,6 @@ export function ControlPanel({
               max={60}
               value={state.cards}
               onChange={(event) => onChange("cards", Number(event.target.value))}
-            />
-          </label>
-          <label className={styles.field}>
-            <span>Distintas por par</span>
-            <input
-              className={styles.input}
-              type="number"
-              min={1}
-              max={12}
-              value={state.minDifferent}
-              onChange={(event) => onChange("minDifferent", Number(event.target.value))}
             />
           </label>
         </div>

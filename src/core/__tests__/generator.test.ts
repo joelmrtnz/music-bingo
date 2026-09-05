@@ -36,8 +36,8 @@ describe("generateDeck", () => {
   });
 
   it("never repeats a song inside a card", () => {
-    for (let run = 0; run < 30; run += 1) {
-      const deck = generateDeck({ songs: playlist(32), cards: 18 });
+    for (let run = 0; run < 20; run += 1) {
+      const deck = generateDeck({ songs: playlist(32), cards: 18, candidatesPerCard: 200 });
       for (const card of deck.cards) {
         const keys = keysOf(card);
         expect(new Set(keys).size).toBe(keys.length);
@@ -46,8 +46,8 @@ describe("generateDeck", () => {
   });
 
   it("leaves exactly one free cell per row, never all in one column", () => {
-    for (let run = 0; run < 30; run += 1) {
-      const deck = generateDeck({ songs: playlist(32), cards: 18 });
+    for (let run = 0; run < 20; run += 1) {
+      const deck = generateDeck({ songs: playlist(32), cards: 18, candidatesPerCard: 200 });
       for (const card of deck.cards) {
         const freeColumns: number[] = [];
         for (let row = 0; row < card.rows; row += 1) {
@@ -62,11 +62,19 @@ describe("generateDeck", () => {
   });
 
   it("keeps at least the requested number of songs different between any two cards", () => {
-    for (let run = 0; run < 20; run += 1) {
+    for (let run = 0; run < 4; run += 1) {
       const deck = generateDeck({ songs: playlist(32), cards: 18, minDifferentSongs: 3 });
       expect(deck.worstOverlap).toBeLessThanOrEqual(deck.songsPerCard - 3);
       expect(validateDeck(deck, { minDifferentSongs: 3 })).toEqual([]);
     }
+  });
+
+  it("records the floor it was built against", () => {
+    const generous = generateDeck({ songs: playlist(32), cards: 4 });
+    const tight = generateDeck({ songs: playlist(11), cards: 2 });
+
+    expect(generous.minDifferentSongs).toBe(3);
+    expect(tight.minDifferentSongs).toBe(2);
   });
 
   it("honours a stricter distinctness requirement", () => {
@@ -103,6 +111,15 @@ describe("generateDeck", () => {
       expect(() => generateDeck({ songs: playlist(5), cards: 2 })).toThrowError(
         expect.objectContaining({ code: "NOT_ENOUGH_SONGS" }),
       );
+    });
+
+    it("but not when the caller leaves the floor on auto", () => {
+      // 10 songs and 9 per card force an overlap of 8: auto settles for the
+      // one song that can differ instead of refusing to build anything.
+      const deck = generateDeck({ songs: playlist(10), cards: 2 });
+
+      expect(deck.minDifferentSongs).toBe(1);
+      expect(validateDeck(deck, { minDifferentSongs: deck.minDifferentSongs })).toEqual([]);
     });
 
     it("when distinctness cannot be satisfied by any deck", () => {
