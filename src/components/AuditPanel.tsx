@@ -52,15 +52,10 @@ export function AuditPanel({ audit, minDifferent, songsPerCard }: Props) {
     },
   ];
 
-  const failures = checks.filter((check) => check.failed).length;
-
   return (
     <aside className={styles.panel} aria-live="polite">
       <header className={styles.header}>
-        <h2 className={styles.title}>Auditoría</h2>
-        <span className={failures === 0 ? styles.stampPass : styles.stampFail}>
-          {failures === 0 ? "Todo en regla" : failures + " con error"}
-        </span>
+        <h2 className={styles.title}>Condiciones</h2>
       </header>
 
       <ul className={styles.list}>

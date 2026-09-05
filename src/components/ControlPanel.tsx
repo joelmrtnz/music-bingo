@@ -205,22 +205,24 @@ export function ControlPanel({
       <fieldset className={styles.group}>
         <legend className={styles.legend}>03 · Textos</legend>
 
-        <label className={styles.field}>
-          <span>Ocasión</span>
-          <input
-            className={styles.input}
-            value={state.occasion}
-            onChange={(event) => onChange("occasion", event.target.value)}
-          />
-        </label>
-        <label className={styles.field}>
-          <span>Título</span>
-          <input
-            className={styles.input}
-            value={state.headline}
-            onChange={(event) => onChange("headline", event.target.value)}
-          />
-        </label>
+        <div className={styles.pair}>
+          <label className={styles.field}>
+            <span>Ocasión</span>
+            <input
+              className={styles.input}
+              value={state.occasion}
+              onChange={(event) => onChange("occasion", event.target.value)}
+            />
+          </label>
+          <label className={styles.field}>
+            <span>Título</span>
+            <input
+              className={styles.input}
+              value={state.headline}
+              onChange={(event) => onChange("headline", event.target.value)}
+            />
+          </label>
+        </div>
         <label className={styles.field}>
           <span>Pie</span>
           <input

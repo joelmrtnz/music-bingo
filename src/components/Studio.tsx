@@ -41,7 +41,7 @@ export function Studio() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [scale, setScale] = useState(1);
-  const frame = useRef<HTMLDivElement>(null);
+  const preview = useRef<HTMLElement>(null);
 
   const songs = useMemo(
     () => (panel.mode === "spotify" ? (loaded?.songs ?? []) : parseSongList(panel.manual)),
@@ -65,7 +65,7 @@ export function Studio() {
   });
 
   useEffect(() => {
-    const element = frame.current;
+    const element = preview.current;
     if (!element) return;
     const observer = new ResizeObserver(([entry]) => {
       if (entry) setScale(Math.min(1, entry.contentRect.width / PAGE_WIDTH));
@@ -147,17 +147,17 @@ export function Studio() {
             error={error}
             canPrint={deck !== null}
           />
-          {deck && audit ? (
-            <AuditPanel
-              audit={audit}
-              minDifferent={panel.minDifferent}
-              songsPerCard={deck.songsPerCard}
-            />
-          ) : null}
         </aside>
 
-        <main className={styles.preview}>
-          <div className={styles.frame} ref={frame}>
+        <main className={styles.preview} ref={preview}>
+          <div className={styles.column} style={{ width: PAGE_WIDTH * scale }}>
+            {deck && audit ? (
+              <AuditPanel
+                audit={audit}
+                minDifferent={panel.minDifferent}
+                songsPerCard={deck.songsPerCard}
+              />
+            ) : null}
             {deck ? (
               <div
                 className={styles.scaler}
@@ -179,8 +179,8 @@ export function Studio() {
               </div>
             ) : (
               <p className={styles.empty}>
-                Cargá una playlist y tocá <strong>Generar cartones</strong>. La hoja aparece acá,
-                igual a como se va a imprimir.
+                Cargá una playlist y tocá <strong>Generar cartones</strong>. La hoja para imprimir
+                aparece acá, igual a como va a salir en papel.
               </p>
             )}
           </div>

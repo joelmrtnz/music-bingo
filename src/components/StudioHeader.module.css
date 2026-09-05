@@ -1,59 +1,64 @@
 .header {
   display: flex;
-  align-items: flex-start;
+  align-items: baseline;
   justify-content: space-between;
   gap: 40px;
-  padding: 46px 0 34px;
+  flex: none;
+  padding: 22px 0 12px;
   border-bottom: 2px solid var(--ink);
   animation: rise 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.kicker {
-  margin: 0 0 6px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.34em;
-  text-transform: uppercase;
-  color: var(--accent);
-}
-
 .title {
   margin: 0;
-  font-size: clamp(46px, 8vw, 92px);
+  font-size: clamp(34px, 4.4vw, 52px);
   line-height: 0.92;
-  font-variation-settings: "SOFT" 30, "WONK" 1, "opsz" 100;
+  font-variation-settings: "SOFT" 20, "opsz" 100;
 }
 
-.script {
-  font-family: var(--font-script), cursive;
-  font-weight: 400;
-  font-size: 1.08em;
-  color: var(--accent);
-  padding-right: 0.08em;
-}
-
+/* The one thing a first-time visitor gets wrong: this makes cards, it is not
+   the game itself. */
 .blurb {
-  max-width: 54ch;
-  margin: 16px 0 0;
-  font-size: 15px;
+  margin: 6px 0 0;
+  font-size: 14px;
   color: var(--ink-soft);
 }
 
-.sticker {
+.meta {
   flex: none;
-  margin: 8px 0 0;
-  padding: 12px 18px;
-  max-width: 190px;
-  background: var(--accent);
-  color: #fff;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  text-align: center;
-  border-radius: 2px;
-  transform: rotate(3deg);
-  box-shadow: 4px 4px 0 var(--accent-deep);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  text-align: right;
+}
+
+.source {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  color: var(--ink-soft);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: color 120ms ease, border-color 120ms ease;
+}
+
+.source:hover {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+.mark {
+  flex: none;
+}
+
+.count {
+  margin: 0;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
 }
 
 @keyframes rise {
@@ -66,12 +71,14 @@
 @media (max-width: 720px) {
   .header {
     flex-direction: column;
-    gap: 18px;
+    align-items: flex-start;
+    gap: 14px;
     padding-top: 30px;
   }
 
-  .sticker {
-    align-self: flex-start;
+  .meta {
+    align-items: flex-start;
+    text-align: left;
   }
 }
 

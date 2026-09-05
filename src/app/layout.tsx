@@ -23,7 +23,7 @@ const script = Pinyon_Script({
 });
 
 export const metadata: Metadata = {
-  title: "Bingo Musical",
+  title: "Bingo Musical · Generador de cartones",
   description:
     "Convertí una playlist de Spotify en cartones de bingo para imprimir, con las reglas del juego verificadas antes de mandarlos a la impresora.",
 };
