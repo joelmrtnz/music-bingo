@@ -11,11 +11,11 @@ export async function POST(request: Request) {
   try {
     ({ url } = (await request.json()) as { url?: unknown });
   } catch {
-    return NextResponse.json({ error: "Send a JSON body with a url." }, { status: 400 });
+    return NextResponse.json({ error: "Mandá un body JSON con una url." }, { status: 400 });
   }
 
   if (typeof url !== "string" || url.trim().length === 0) {
-    return NextResponse.json({ error: "Paste a Spotify playlist link." }, { status: 400 });
+    return NextResponse.json({ error: "Pegá el link de una playlist de Spotify." }, { status: 400 });
   }
 
   try {
@@ -28,6 +28,6 @@ export async function POST(request: Request) {
       const status = cause.code === "INVALID_URL" ? 400 : 404;
       return NextResponse.json({ error: cause.message, code: cause.code }, { status });
     }
-    return NextResponse.json({ error: "Spotify could not be reached." }, { status: 502 });
+    return NextResponse.json({ error: "No se pudo contactar a Spotify." }, { status: 502 });
   }
 }

@@ -74,8 +74,15 @@ Two cards per A4 page (one for large boards), with a dashed cut guide running ed
 
 Paste any public Spotify playlist link. The server route reads the playlist from Spotify's public
 embed page — no API key, no OAuth, no account. Private playlists are not reachable that way; for
-those, or for anything that is not on Spotify, the **Own list** tab takes one `Title - Artist`
-per line.
+those, or for anything that is not on Spotify, the second tab takes one `Title - Artist` per line.
+
+Catalogue titles carry noise that no one sings — `- Radio Edit`, `- Remasterizado 2007`,
+`[Spanish Version]`. The edition tail is always dropped; a trailing parenthetical goes too, but
+only when the title is still too long for its cell, since it is often part of the real name.
+`Everybody (Backstreet's Back) - Radio Edit` becomes `Everybody`, while `...Baby One More Time`
+is left alone.
+
+The interface is in Spanish. The library, its API and this document are in English.
 
 ## Running it
 

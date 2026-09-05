@@ -1,5 +1,7 @@
 import type { Song } from "@/core";
 
+import { cleanTitle } from "./titles";
+
 export interface Playlist {
   readonly id: string;
   readonly name: string;
@@ -33,7 +35,7 @@ export function extractPlaylistId(input: string): string {
     const match = pattern.exec(value);
     if (match?.[1]) return match[1];
   }
-  throw new PlaylistError("INVALID_URL", "That does not look like a Spotify playlist link.");
+  throw new PlaylistError("INVALID_URL", "Ese link no parece ser de una playlist de Spotify.");
 }
 
 interface EmbedTrack {
@@ -66,30 +68,30 @@ export function parsePlaylistPage(html: string, id: string): Playlist {
     html,
   );
   if (!match?.[1]) {
-    throw new PlaylistError("UNPARSABLE", "Spotify did not return a readable playlist page.");
+    throw new PlaylistError("UNPARSABLE", "Spotify no devolvió una página de playlist que se pueda leer.");
   }
 
   let payload: EmbedPayload;
   try {
     payload = JSON.parse(match[1]) as EmbedPayload;
   } catch {
-    throw new PlaylistError("UNPARSABLE", "The playlist page contained malformed data.");
+    throw new PlaylistError("UNPARSABLE", "La página de la playlist vino con datos ilegibles.");
   }
 
   const entity = payload.props?.pageProps?.state?.data?.entity;
   if (!entity) {
-    throw new PlaylistError("NOT_FOUND", "That playlist is private or does not exist.");
+    throw new PlaylistError("NOT_FOUND", "Esa playlist es privada o no existe.");
   }
 
   const songs = (entity.trackList ?? [])
     .map((track) => ({
-      title: (track.title ?? "").trim(),
+      title: cleanTitle(track.title ?? ""),
       artist: (track.subtitle ?? "").trim(),
     }))
     .filter((song) => song.title.length > 0);
 
   if (songs.length === 0) {
-    throw new PlaylistError("EMPTY", "That playlist has no playable tracks.");
+    throw new PlaylistError("EMPTY", "Esa playlist no tiene canciones.");
   }
 
   return {
@@ -109,7 +111,7 @@ export async function fetchPlaylist(
     headers: { "user-agent": "Mozilla/5.0 (compatible; music-bingo)" },
   });
   if (!response.ok) {
-    throw new PlaylistError("NOT_FOUND", "Spotify answered " + response.status + " for that link.");
+    throw new PlaylistError("NOT_FOUND", "Spotify respondió " + response.status + " para ese link.");
   }
   return parsePlaylistPage(await response.text(), id);
 }
@@ -122,9 +124,9 @@ export function parseSongList(text: string): Song[] {
     .filter((line) => line.length > 0 && !line.startsWith("#"))
     .map((line) => {
       const separator = /\s+[-–—]\s+|\t|\s{2,}/.exec(line);
-      if (!separator) return { title: line, artist: "" };
+      if (!separator) return { title: cleanTitle(line), artist: "" };
       return {
-        title: line.slice(0, separator.index).trim(),
+        title: cleanTitle(line.slice(0, separator.index)),
         artist: line.slice(separator.index + separator[0].length).trim(),
       };
     });

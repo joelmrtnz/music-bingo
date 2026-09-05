@@ -2,7 +2,7 @@ import type { Song } from "@/core";
 
 /** Loaded on first paint so the studio has something to show before you paste a link. */
 export const SAMPLE_PLAYLIST = {
-  name: "Sample playlist",
+  name: "Playlist de ejemplo",
   songs: [
     { title: "Dancing Queen", artist: "ABBA" },
     { title: "September", artist: "Earth, Wind & Fire" },

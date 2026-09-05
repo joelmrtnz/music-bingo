@@ -2,8 +2,9 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import { BingoError, generateDeck, type Deck, type Song } from "@/core";
+import { generateDeck, type Deck, type Song } from "@/core";
 import { auditDeck } from "@/lib/audit";
+import { describeError } from "@/lib/messages";
 import { SAMPLE_PLAYLIST } from "@/lib/sample";
 import { parseSongList } from "@/lib/spotify";
 
@@ -28,9 +29,9 @@ const INITIAL: PanelState = {
   cols: 4,
   cards: 18,
   minDifferent: 3,
-  headline: "Music Bingo",
+  headline: "Bingo Musical",
   occasion: "",
-  footnote: "Cross the song off when it plays",
+  footnote: "Tachá la canción cuando suene",
 };
 
 export function Studio() {
@@ -92,7 +93,7 @@ export function Studio() {
         const message =
           typeof payload === "object" && payload !== null && "error" in payload
             ? String((payload as { error: unknown }).error)
-            : "Could not read that playlist.";
+            : "No se pudo leer esa playlist.";
         throw new Error(message);
       }
       const playlist = payload as { name: string; songs: Song[] };
@@ -100,7 +101,7 @@ export function Studio() {
       setDeck(null);
     } catch (cause) {
       setLoaded(null);
-      setError(cause instanceof Error ? cause.message : "Could not read that playlist.");
+      setError(cause instanceof Error ? cause.message : "No se pudo leer esa playlist.");
     } finally {
       setLoading(false);
     }
@@ -120,17 +121,13 @@ export function Studio() {
       );
     } catch (cause) {
       setDeck(null);
-      setError(
-        cause instanceof BingoError || cause instanceof Error
-          ? cause.message
-          : "Could not build that deck.",
-      );
+      setError(describeError(cause, "No se pudo armar el mazo."));
     }
   };
 
   const deckLabel = deck
-    ? deck.cards.length + " cards / " + pageCount + " sheets ready"
-    : "No deck yet";
+    ? deck.cards.length + " cartones · " + pageCount + " hojas listas"
+    : "Sin cartones todavía";
 
   return (
     <div className={styles.app}>
@@ -182,8 +179,8 @@ export function Studio() {
               </div>
             ) : (
               <p className={styles.empty}>
-                Load a playlist and hit <strong>Generate deck</strong>. The sheet appears here,
-                exactly as it will print.
+                Cargá una playlist y tocá <strong>Generar cartones</strong>. La hoja aparece acá,
+                igual a como se va a imprimir.
               </p>
             )}
           </div>

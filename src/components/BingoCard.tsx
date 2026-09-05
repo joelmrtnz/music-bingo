@@ -51,7 +51,7 @@ export function BingoCard({ card, palette, texts }: Props) {
               <span className={styles.note} aria-hidden>
                 &#9834;
               </span>
-              <span className={styles.srOnly}>Free cell</span>
+              <span className={styles.srOnly}>Casillero libre</span>
             </div>
           ) : (
             <div key={index} className={styles.cell}>
@@ -67,7 +67,7 @@ export function BingoCard({ card, palette, texts }: Props) {
       <footer className={styles.footer}>
         <span>{texts.footnote}</span>
         <span className={styles.number}>
-          CARD {String(card.number).padStart(2, "0")}
+          CARTÓN {String(card.number).padStart(2, "0")}
         </span>
       </footer>
     </article>

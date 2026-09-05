@@ -19,35 +19,35 @@ export function AuditPanel({ audit, minDifferent, songsPerCard }: Props) {
 
   const checks: Check[] = [
     {
-      label: "No song appears twice on a card",
-      detail: songsPerCard + " distinct songs per card",
+      label: "Ninguna canción se repite en un cartón",
+      detail: songsPerCard + " canciones distintas por cartón",
       failed: broke("DUPLICATE_SONG_IN_CARD") || broke("WRONG_SONG_COUNT"),
     },
     {
-      label: "Every row has exactly one free cell",
-      detail: "no row is easier than the rest",
+      label: "Cada fila tiene exactamente un casillero libre",
+      detail: "ninguna fila es más fácil que las otras",
       failed: broke("ROW_FREE_CELL_COUNT"),
     },
     {
-      label: "Free cells are never stacked in one column",
-      detail: "spread across the board",
+      label: "Los libres nunca quedan en una sola columna",
+      detail: "repartidos por el tablero",
       failed: broke("FREE_CELLS_IN_ONE_COLUMN"),
     },
     {
-      label: "No two cards are identical",
-      detail: audit.pairs + " pairs compared",
+      label: "No hay dos cartones iguales",
+      detail: audit.pairs + " pares comparados",
       failed: broke("IDENTICAL_CARDS"),
     },
     {
-      label: "Any two cards differ by at least " + minDifferent + " songs",
-      detail: "worst pair differs by " + audit.minDifferent,
+      label: "Dos cartones difieren en al menos " + minDifferent + " canciones",
+      detail: "el par más parecido difiere en " + audit.minDifferent,
       failed: broke("CARDS_TOO_SIMILAR"),
     },
     {
-      label: "The playlist is spread evenly",
+      label: "La playlist se reparte pareja",
       detail:
-        audit.songsUsed + " of " + audit.songsAvailable + " songs used, " +
-        audit.leastUsed + " to " + audit.mostUsed + " times each",
+        audit.songsUsed + " de " + audit.songsAvailable + " canciones usadas, entre " +
+        audit.leastUsed + " y " + audit.mostUsed + " veces cada una",
       failed: false,
     },
   ];
@@ -57,9 +57,9 @@ export function AuditPanel({ audit, minDifferent, songsPerCard }: Props) {
   return (
     <aside className={styles.panel} aria-live="polite">
       <header className={styles.header}>
-        <h2 className={styles.title}>Audit</h2>
+        <h2 className={styles.title}>Auditoría</h2>
         <span className={failures === 0 ? styles.stampPass : styles.stampFail}>
-          {failures === 0 ? "All rules pass" : failures + " failed"}
+          {failures === 0 ? "Todo en regla" : failures + " con error"}
         </span>
       </header>
 

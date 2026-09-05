@@ -5,9 +5,9 @@
   --ink-soft: #6d6154;
   --ink-faint: #a2937f;
   --rule: #d8cbb4;
-  --accent: #c1462c;
-  --accent-deep: #8e2f1c;
-  --accent-wash: #f6ded4;
+  --accent: #2c5d8f;
+  --accent-deep: #1e3f5f;
+  --accent-wash: #e2edf6;
 
   --shadow-print: 0 18px 40px -24px rgba(58, 42, 24, 0.45);
   --radius: 3px;
@@ -34,8 +34,8 @@ body {
   -webkit-font-smoothing: antialiased;
   /* Paper tooth: a faint fibre pattern under everything. */
   background-image:
-    radial-gradient(circle at 18% 12%, rgba(193, 70, 44, 0.05), transparent 42%),
-    radial-gradient(circle at 82% 8%, rgba(93, 116, 88, 0.06), transparent 38%),
+    radial-gradient(circle at 18% 12%, rgba(44, 93, 143, 0.07), transparent 42%),
+    radial-gradient(circle at 82% 8%, rgba(120, 108, 84, 0.05), transparent 38%),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
 }
 

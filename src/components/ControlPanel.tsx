@@ -35,9 +35,9 @@ interface Props {
 }
 
 const SIZES: readonly { value: BoardSize; label: string; hint: string }[] = [
-  { value: "small", label: "Small", hint: "3 x 3 - 6 songs" },
-  { value: "medium", label: "Medium", hint: "3 x 4 - 9 songs" },
-  { value: "large", label: "Large", hint: "4 x 5 - 16 songs" },
+  { value: "small", label: "Chico", hint: "3 x 3 · 6 canciones" },
+  { value: "medium", label: "Mediano", hint: "3 x 4 · 9 canciones" },
+  { value: "large", label: "Grande", hint: "4 x 5 · 16 canciones" },
 ];
 
 export function ControlPanel({
@@ -55,9 +55,9 @@ export function ControlPanel({
   return (
     <form className={styles.panel} onSubmit={(event) => event.preventDefault()}>
       <fieldset className={styles.group}>
-        <legend className={styles.legend}>01 - Songs</legend>
+        <legend className={styles.legend}>01 · Canciones</legend>
 
-        <div className={styles.tabs} role="tablist" aria-label="Song source">
+        <div className={styles.tabs} role="tablist" aria-label="Origen de las canciones">
           <button
             type="button"
             role="tab"
@@ -65,7 +65,7 @@ export function ControlPanel({
             className={state.mode === "spotify" ? styles.tabActive : styles.tab}
             onClick={() => onChange("mode", "spotify")}
           >
-            Spotify link
+            Link de Spotify
           </button>
           <button
             type="button"
@@ -74,7 +74,7 @@ export function ControlPanel({
             className={state.mode === "manual" ? styles.tabActive : styles.tab}
             onClick={() => onChange("mode", "manual")}
           >
-            Own list
+            Lista propia
           </button>
         </div>
 
@@ -85,7 +85,7 @@ export function ControlPanel({
               type="url"
               inputMode="url"
               placeholder="https://open.spotify.com/playlist/..."
-              aria-label="Spotify playlist link"
+              aria-label="Link de la playlist de Spotify"
               value={state.url}
               onChange={(event) => onChange("url", event.target.value)}
             />
@@ -95,14 +95,14 @@ export function ControlPanel({
               onClick={onLoadPlaylist}
               disabled={loading || state.url.trim().length === 0}
             >
-              {loading ? "Loading" : "Load"}
+              {loading ? "Cargando" : "Cargar"}
             </button>
           </div>
         ) : (
           <textarea
             className={styles.textarea}
             rows={7}
-            aria-label="Song list"
+            aria-label="Lista de canciones"
             placeholder={"Vogue - Madonna\nSeptember - Earth, Wind & Fire"}
             value={state.manual}
             onChange={(event) => onChange("manual", event.target.value)}
@@ -112,14 +112,14 @@ export function ControlPanel({
         {error ? <p className={styles.error}>{error}</p> : null}
         {songCount > 0 ? (
           <p className={styles.ticket}>
-            <strong>{playlistName ?? "Your list"}</strong>
-            <span>{songCount} songs</span>
+            <strong>{playlistName ?? "Tu lista"}</strong>
+            <span>{songCount} canciones</span>
           </p>
         ) : null}
       </fieldset>
 
       <fieldset className={styles.group}>
-        <legend className={styles.legend}>02 - Board</legend>
+        <legend className={styles.legend}>02 · Tablero</legend>
 
         <div className={styles.sizes}>
           {SIZES.map((size) => (
@@ -146,13 +146,13 @@ export function ControlPanel({
             checked={state.customShape}
             onChange={(event) => onChange("customShape", event.target.checked)}
           />
-          Custom grid
+          Tablero a medida
         </label>
 
         {state.customShape ? (
           <div className={styles.pair}>
             <label className={styles.field}>
-              <span>Rows</span>
+              <span>Filas</span>
               <input
                 className={styles.input}
                 type="number"
@@ -163,7 +163,7 @@ export function ControlPanel({
               />
             </label>
             <label className={styles.field}>
-              <span>Columns</span>
+              <span>Columnas</span>
               <input
                 className={styles.input}
                 type="number"
@@ -178,7 +178,7 @@ export function ControlPanel({
 
         <div className={styles.pair}>
           <label className={styles.field}>
-            <span>Cards</span>
+            <span>Cartones</span>
             <input
               className={styles.input}
               type="number"
@@ -189,7 +189,7 @@ export function ControlPanel({
             />
           </label>
           <label className={styles.field}>
-            <span>Different songs per pair</span>
+            <span>Distintas por par</span>
             <input
               className={styles.input}
               type="number"
@@ -203,10 +203,10 @@ export function ControlPanel({
       </fieldset>
 
       <fieldset className={styles.group}>
-        <legend className={styles.legend}>03 - Wording</legend>
+        <legend className={styles.legend}>03 · Textos</legend>
 
         <label className={styles.field}>
-          <span>Occasion</span>
+          <span>Ocasión</span>
           <input
             className={styles.input}
             value={state.occasion}
@@ -214,7 +214,7 @@ export function ControlPanel({
           />
         </label>
         <label className={styles.field}>
-          <span>Headline</span>
+          <span>Título</span>
           <input
             className={styles.input}
             value={state.headline}
@@ -222,7 +222,7 @@ export function ControlPanel({
           />
         </label>
         <label className={styles.field}>
-          <span>Footnote</span>
+          <span>Pie</span>
           <input
             className={styles.input}
             value={state.footnote}
@@ -238,10 +238,10 @@ export function ControlPanel({
           onClick={onGenerate}
           disabled={songCount === 0}
         >
-          Generate deck
+          Generar cartones
         </button>
         <button type="button" className={styles.secondary} onClick={onPrint} disabled={!canPrint}>
-          Print / Save PDF
+          Imprimir / Guardar PDF
         </button>
       </div>
     </form>

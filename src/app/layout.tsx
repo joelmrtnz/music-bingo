@@ -23,14 +23,14 @@ const script = Pinyon_Script({
 });
 
 export const metadata: Metadata = {
-  title: "Music Bingo",
+  title: "Bingo Musical",
   description:
-    "Turn a Spotify playlist into printable bingo cards, with the fairness rules checked before they reach the printer.",
+    "Convertí una playlist de Spotify en cartones de bingo para imprimir, con las reglas del juego verificadas antes de mandarlos a la impresora.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable} ${script.variable}`}>
+    <html lang="es" className={`${display.variable} ${body.variable} ${script.variable}`}>
       <body>{children}</body>
     </html>
   );
