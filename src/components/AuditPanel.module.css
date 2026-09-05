@@ -1,0 +1,101 @@
+.panel {
+  padding: 18px 20px 20px;
+  background: rgba(255, 255, 255, 0.66);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+}
+
+.header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px dashed var(--rule);
+}
+
+.title {
+  font-size: 15px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.stampPass,
+.stampFail {
+  padding: 3px 9px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  transform: rotate(-1.5deg);
+}
+
+.stampPass {
+  color: #3f6b4b;
+}
+
+.stampFail {
+  color: var(--accent-deep);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item,
+.itemFail {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 13px;
+}
+
+.mark {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 11px;
+  line-height: 1;
+  background: #e3efe1;
+  color: #3f6b4b;
+}
+
+.itemFail {
+  composes: item;
+}
+
+.itemFail .mark {
+  background: var(--accent-wash);
+  color: var(--accent-deep);
+}
+
+.label {
+  display: block;
+  color: var(--ink);
+}
+
+.detail {
+  display: block;
+  font-size: 12px;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.issues {
+  margin: 14px 0 0;
+  padding: 12px 14px 12px 28px;
+  background: var(--accent-wash);
+  border-radius: var(--radius);
+  font-size: 12px;
+  color: var(--accent-deep);
+}

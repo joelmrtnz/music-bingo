@@ -1,0 +1,44 @@
+.sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.page {
+  width: 210mm;
+  height: 297mm;
+  padding: 8mm;
+  display: flex;
+  flex-direction: column;
+  gap: 4mm;
+  background: #fff;
+  box-shadow: var(--shadow-print);
+}
+
+.slot {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* The negative margin cancels the page padding so the guide reaches both edges. */
+.cut {
+  margin: 0 -8mm 3mm;
+  border-top: 0.4mm dashed #bdbdbd;
+}
+
+@media print {
+  .sheet {
+    gap: 0;
+  }
+
+  .page {
+    box-shadow: none;
+    break-after: page;
+  }
+
+  .page:last-child {
+    break-after: auto;
+  }
+}
