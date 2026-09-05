@@ -6,6 +6,7 @@ import { generateDeck, type Deck, type Song } from "@/core";
 import { auditDeck } from "@/lib/audit";
 import { describeError } from "@/lib/messages";
 import { SAMPLE_PLAYLIST } from "@/lib/sample";
+import { ROTATE } from "@/lib/palettes";
 import { parseSongList } from "@/lib/spotify";
 
 import { AuditPanel } from "./AuditPanel";
@@ -29,6 +30,7 @@ const INITIAL: PanelState = {
   cols: 4,
   cards: 18,
   minDifferent: 3,
+  palette: ROTATE,
   headline: "Bingo Musical",
   occasion: "",
   footnote: "Tachá la canción cuando suene",
@@ -170,6 +172,7 @@ export function Studio() {
                 <PrintSheet
                   deck={deck}
                   cardsPerPage={cardsPerPage}
+                  palette={panel.palette}
                   texts={{
                     headline: panel.headline,
                     occasion: panel.occasion,

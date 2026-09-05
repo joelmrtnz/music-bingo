@@ -15,7 +15,7 @@
   display: grid;
   grid-template-columns: minmax(320px, 380px) 1fr;
   gap: 48px;
-  padding: 16px 0;
+  padding: 12px 0;
 }
 
 .sidebar {

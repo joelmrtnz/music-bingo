@@ -70,6 +70,11 @@ rendering dependencies.
 
 Two cards per A4 page (one for large boards), with a dashed cut guide running edge to edge.
 
+Cards rotate through six pastel palettes, which is what makes a stack of them easy to hand out
+and easy to find again on a crowded table. The picker can pin every card to a single colour
+instead, or to a monochrome set drawn to stay legible on a black-and-white printer -- nine colour
+sheets are not free.
+
 ## Playlists
 
 Paste any public Spotify playlist link. The server route reads the playlist from Spotify's public

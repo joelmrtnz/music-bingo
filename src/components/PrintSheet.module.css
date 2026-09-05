@@ -24,8 +24,22 @@
 
 /* The negative margin cancels the page padding so the guide reaches both edges. */
 .cut {
+  position: relative;
   margin: 0 -8mm 3mm;
   border-top: 0.4mm dashed #bdbdbd;
+}
+
+/* Sits on the line at the far right, with a white pad so the dashes stop at it. */
+.scissors {
+  position: absolute;
+  right: 9mm;
+  top: -2mm;
+  width: 3.6mm;
+  height: 3.6mm;
+  padding: 0 0.8mm;
+  box-sizing: content-box;
+  color: #b5b5b5;
+  background: #fff;
 }
 
 @media print {

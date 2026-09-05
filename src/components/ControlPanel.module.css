@@ -1,7 +1,7 @@
 .panel {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 15px;
 }
 
 .group {
@@ -155,6 +155,39 @@
   font-size: 11px;
   color: var(--ink-soft);
   font-variant-numeric: tabular-nums;
+}
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  /* A legend sits outside the fieldset's flex flow, so the row needs its own
+     breathing room under the label. */
+  margin-top: 5px;
+}
+
+.swatch,
+.swatchActive {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+.swatch:hover {
+  transform: scale(1.09);
+}
+
+/* The selected ring is drawn inside the circle: an outer ring would reach up
+   into the legend above the row. */
+.swatchActive {
+  composes: swatch;
+  border-color: var(--ink);
+  border-width: 2px;
+  box-shadow: inset 0 0 0 2px var(--paper);
 }
 
 .checkbox {

@@ -1,6 +1,7 @@
 "use client";
 
 import type { BoardSize } from "@/core";
+import { PALETTE_CHOICES, type PaletteChoice } from "@/lib/palettes";
 
 import styles from "./ControlPanel.module.css";
 
@@ -16,6 +17,7 @@ export interface PanelState {
   readonly cols: number;
   readonly cards: number;
   readonly minDifferent: number;
+  readonly palette: PaletteChoice;
   readonly headline: string;
   readonly occasion: string;
   readonly footnote: string;
@@ -203,7 +205,23 @@ export function ControlPanel({
       </fieldset>
 
       <fieldset className={styles.group}>
-        <legend className={styles.legend}>03 · Textos</legend>
+        <legend className={styles.legend}>03 · Cartón</legend>
+
+        <div className={styles.swatches} role="radiogroup" aria-label="Color de los cartones">
+          {PALETTE_CHOICES.map((choice) => (
+            <button
+              key={String(choice.value)}
+              type="button"
+              role="radio"
+              aria-checked={state.palette === choice.value}
+              aria-label={choice.label}
+              title={choice.label}
+              className={state.palette === choice.value ? styles.swatchActive : styles.swatch}
+              style={{ background: choice.preview }}
+              onClick={() => onChange("palette", choice.value)}
+            />
+          ))}
+        </div>
 
         <div className={styles.pair}>
           <label className={styles.field}>

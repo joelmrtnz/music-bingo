@@ -1,5 +1,7 @@
 export interface Palette {
   readonly name: string;
+  /** Shown in the colour picker. */
+  readonly label: string;
   readonly border: string;
   readonly cell: string;
   readonly free: string;
@@ -12,6 +14,7 @@ export interface Palette {
 export const PALETTES: readonly Palette[] = [
   {
     name: "sage",
+    label: "Verde",
     border: "#cfe6d0",
     cell: "#fbfdfa",
     free: "#eaf5e9",
@@ -21,6 +24,7 @@ export const PALETTES: readonly Palette[] = [
   },
   {
     name: "sky",
+    label: "Celeste",
     border: "#cfe0ee",
     cell: "#fafcfe",
     free: "#e7f1f9",
@@ -30,6 +34,7 @@ export const PALETTES: readonly Palette[] = [
   },
   {
     name: "blush",
+    label: "Rosa",
     border: "#f0d4dc",
     cell: "#fffbfc",
     free: "#fbeaef",
@@ -39,6 +44,7 @@ export const PALETTES: readonly Palette[] = [
   },
   {
     name: "butter",
+    label: "Amarillo",
     border: "#eee0bd",
     cell: "#fffdf7",
     free: "#faf1d9",
@@ -48,6 +54,7 @@ export const PALETTES: readonly Palette[] = [
   },
   {
     name: "lilac",
+    label: "Lavanda",
     border: "#ddd6ec",
     cell: "#fcfbfe",
     free: "#efebf8",
@@ -57,6 +64,7 @@ export const PALETTES: readonly Palette[] = [
   },
   {
     name: "peach",
+    label: "Durazno",
     border: "#f3d9c9",
     cell: "#fffcfa",
     free: "#fbebe1",
@@ -66,5 +74,58 @@ export const PALETTES: readonly Palette[] = [
   },
 ];
 
-export const paletteFor = (cardNumber: number): Palette =>
-  PALETTES[(cardNumber - 1) % PALETTES.length] as Palette;
+/**
+ * Nine colour sheets cost real money to print. In black and white the pastels
+ * all collapse into the same washed grey, so this one is drawn to stay legible
+ * on a monochrome printer.
+ */
+export const MONOCHROME: Palette = {
+  name: "mono",
+  label: "Sin color",
+  border: "#c9c9c9",
+  cell: "#fcfcfc",
+  free: "#eeeeee",
+  freeBorder: "#c4c4c4",
+  ink: "#242424",
+  soft: "#767676",
+};
+
+/** "rotate" cycles the pastels; any other value pins every card to one palette. */
+export type PaletteChoice = "rotate" | string;
+
+export const ROTATE: PaletteChoice = "rotate";
+
+const ALL: readonly Palette[] = [...PALETTES, MONOCHROME];
+
+export function paletteFor(cardNumber: number, choice: PaletteChoice = ROTATE): Palette {
+  if (choice === ROTATE) {
+    return PALETTES[(cardNumber - 1) % PALETTES.length] as Palette;
+  }
+  return ALL.find((palette) => palette.name === choice) ?? (PALETTES[0] as Palette);
+}
+
+/** Swatches for the picker, the rotating option first. */
+export const PALETTE_CHOICES: readonly { value: PaletteChoice; label: string; preview: string }[] =
+  [
+    {
+      value: ROTATE,
+      label: "Variados",
+      preview:
+        "conic-gradient(" +
+        PALETTES.map(
+          (palette, index) =>
+            palette.border +
+            " " +
+            (index * 360) / PALETTES.length +
+            "deg " +
+            ((index + 1) * 360) / PALETTES.length +
+            "deg",
+        ).join(", ") +
+        ")",
+    },
+    ...ALL.map((palette) => ({
+      value: palette.name,
+      label: palette.label,
+      preview: palette.border,
+    })),
+  ];
