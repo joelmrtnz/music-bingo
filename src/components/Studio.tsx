@@ -15,7 +15,7 @@ import { auditDeck } from "@/lib/audit";
 import { cardsLimitNotice, describeError } from "@/lib/messages";
 import { DEFAULT_DESIGN } from "@/lib/designs";
 import { ROTATE } from "@/lib/palettes";
-import { EMBED_TRACK_LIMIT, parseSongList } from "@/lib/spotify";
+import { EMBED_TRACK_LIMIT, isLoadableLink, parseSongList } from "@/lib/spotify";
 
 import { AuditPanel } from "./AuditPanel";
 import { ControlPanel, MAX_CARDS, type PanelState } from "./ControlPanel";
@@ -31,6 +31,8 @@ const PAGE_GAP = 24;
 /** A short search is enough to tell how many cards a playlist supports. */
 const ESTIMATE_CANDIDATES = 500;
 const ESTIMATE_DELAY_MS = 400;
+/** Waits out typing in the list or the card count before rebuilding the deck. */
+const REBUILD_DELAY_MS = 350;
 
 const INITIAL: PanelState = {
   mode: "spotify",
@@ -61,6 +63,7 @@ export function Studio() {
   const [generating, setGenerating] = useState(false);
   const [scale, setScale] = useState(1);
   const preview = useRef<HTMLElement>(null);
+  const sheet = useRef<HTMLDivElement>(null);
 
   const songs = useMemo(
     () => (panel.mode === "spotify" ? (loaded?.songs ?? []) : parseSongList(panel.manual)),
@@ -105,6 +108,33 @@ export function Studio() {
     return () => clearTimeout(timer);
   }, [songs, panel.size, shape]);
 
+  const cards = Math.min(MAX_CARDS, Math.max(1, panel.cards || 1));
+  // The deck follows the songs and the board, so there is no stale deck to regenerate by hand.
+  useEffect(() => {
+    if (songs.length === 0) {
+      setDeck(null);
+      setDeckError(null);
+      setNotice(null);
+      setGameLength(null);
+      return;
+    }
+    setGenerating(true);
+    const timer = setTimeout(() => {
+      buildDeck(songs, cards);
+      setGenerating(false);
+    }, REBUILD_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [songs, cards, panel.size, shape]);
+
+  // A pasted link loads right away; Enter retries anything else.
+  const requestedUrl = useRef("");
+  useEffect(() => {
+    const url = panel.url.trim();
+    if (url === requestedUrl.current || !isLoadableLink(url)) return;
+    requestedUrl.current = url;
+    void loadPlaylist();
+  }, [panel.url]);
+
   useEffect(() => {
     const element = preview.current;
     if (!element) return;
@@ -142,7 +172,6 @@ export function Studio() {
       }
       const playlist = payload as { name: string; songs: Song[] };
       setLoaded({ name: playlist.name, songs: playlist.songs });
-      generate(playlist.songs);
     } catch (cause) {
       setLoaded(null);
       setDeck(null);
@@ -155,22 +184,10 @@ export function Studio() {
     }
   };
 
-  const generate = (source: readonly Song[] = songs) => {
-    setGenerating(true);
-    // Let the button repaint as busy before the search blocks the main thread.
-    requestAnimationFrame(() =>
-      setTimeout(() => {
-        buildDeck(source);
-        setGenerating(false);
-      }, 0),
-    );
-  };
-
-  const buildDeck = (source: readonly Song[]) => {
+  const buildDeck = (source: readonly Song[], cards: number) => {
     setDeckError(null);
     setNotice(null);
     setGameLength(null);
-    const { cards } = panel;
     try {
       const next = generateDeck({
         songs: source,
@@ -205,7 +222,8 @@ export function Studio() {
             state={panel}
             onChange={update}
             onLoadPlaylist={loadPlaylist}
-            onGenerate={() => generate()}
+            onShowCards={() => sheet.current?.scrollIntoView({ behavior: "smooth" })}
+            deckSize={deck?.cards.length ?? 0}
             onPrint={() => window.print()}
             loading={loading}
             generating={generating}
@@ -231,6 +249,7 @@ export function Studio() {
             ) : null}
             {deck ? (
               <div
+                ref={sheet}
                 className={styles.scaler}
                 style={{
                   transform: "scale(" + scale + ")",
@@ -256,12 +275,8 @@ export function Studio() {
                 role={deckError ? "alert" : undefined}
               >
                 <span>
-                  {deckError ?? (
-                    <>
-                      Cargá una playlist y tocá <strong>Generar cartones</strong>. La hoja para
-                      imprimir aparece acá, igual a como va a salir en papel.
-                    </>
-                  )}
+                  {deckError ??
+                    "Pegá el link de una playlist o un álbum. Los cartones aparecen acá, igual a como van a salir en papel."}
                 </span>
               </p>
             )}

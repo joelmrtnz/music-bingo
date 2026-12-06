@@ -29,10 +29,11 @@ interface Props {
   readonly state: PanelState;
   readonly onChange: <K extends keyof PanelState>(field: K, value: PanelState[K]) => void;
   readonly onLoadPlaylist: () => void;
-  readonly onGenerate: () => void;
+  readonly onShowCards: () => void;
   readonly onPrint: () => void;
   readonly loading: boolean;
   readonly generating: boolean;
+  readonly deckSize: number;
   readonly songCount: number;
   /** Spotify returned as many tracks as it ever does, so the list may be cut short. */
   readonly truncated: boolean;
@@ -60,10 +61,11 @@ export function ControlPanel({
   state,
   onChange,
   onLoadPlaylist,
-  onGenerate,
+  onShowCards,
   onPrint,
   loading,
   generating,
+  deckSize,
   songCount,
   truncated,
   maxCards,
@@ -74,7 +76,10 @@ export function ControlPanel({
   return (
     <form className={styles.panel} onSubmit={(event) => event.preventDefault()}>
       <fieldset className={styles.group}>
-        <legend className={styles.legend}>Canciones</legend>
+        <legend className={styles.legend}>
+          <span className={styles.step}>1</span>
+          Elegí las canciones
+        </legend>
 
         <div className={styles.tabs} role="tablist" aria-label="Origen de las canciones">
           <button
@@ -98,33 +103,23 @@ export function ControlPanel({
         </div>
 
         {state.mode === "spotify" ? (
-          <div className={styles.row}>
-            <input
-              className={styles.input}
-              type="url"
-              inputMode="url"
-              autoCapitalize="none"
-              autoCorrect="off"
-              placeholder="https://open.spotify.com/playlist/..."
-              aria-label="Link de la playlist de Spotify"
-              value={state.url}
-              onChange={(event) => onChange("url", event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === "Enter" && !loading && state.url.trim().length > 0) {
-                  onLoadPlaylist();
-                }
-              }}
-              enterKeyHint="go"
-            />
-            <button
-              type="button"
-              className={styles.secondary}
-              onClick={onLoadPlaylist}
-              disabled={loading || state.url.trim().length === 0}
-            >
-              {loading ? "Cargando" : "Cargar"}
-            </button>
-          </div>
+          <input
+            className={styles.input}
+            type="url"
+            inputMode="url"
+            autoCapitalize="none"
+            autoCorrect="off"
+            placeholder="Pegá el link de Spotify"
+            aria-label="Link de la playlist o el álbum de Spotify"
+            value={state.url}
+            onChange={(event) => onChange("url", event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && !loading && state.url.trim().length > 0) {
+                onLoadPlaylist();
+              }
+            }}
+            enterKeyHint="go"
+          />
         ) : (
           <textarea
             className={styles.textarea}
@@ -136,6 +131,7 @@ export function ControlPanel({
           />
         )}
 
+        {loading ? <p className={styles.hint}>Buscando las canciones…</p> : null}
         {error ? <p className={styles.error}>{error}</p> : null}
         {songCount > 0 ? (
           <p className={styles.ticket}>
@@ -151,7 +147,10 @@ export function ControlPanel({
       </fieldset>
 
       <fieldset className={styles.group}>
-        <legend className={styles.legend}>Tablero</legend>
+        <legend className={styles.legend}>
+          <span className={styles.step}>2</span>
+          Elegí el tablero
+        </legend>
 
         <div className={styles.options}>
           {SIZES.map((size) => (
@@ -232,14 +231,19 @@ export function ControlPanel({
             {maxCards === 0
               ? "Tu lista no alcanza para este tablero."
               : maxCards === 1
-                ? "Con estas canciones podés armar 1 solo cartón."
-                : "Con estas canciones podés armar hasta " + maxCards + " cartones distintos."}
+                ? "Con la cantidad de canciones de esa playlist podés armar 1 solo cartón."
+                : "Con la cantidad de canciones de esa playlist podés armar hasta " +
+                  maxCards +
+                  " cartones distintos."}
           </p>
         ) : null}
       </fieldset>
 
       <fieldset className={styles.group}>
-        <legend className={styles.legend}>Cartón</legend>
+        <legend className={styles.legend}>
+          <span className={styles.step}>3</span>
+          Diseñá el cartón
+        </legend>
 
         <div className={styles.options} role="radiogroup" aria-label="Estilo de los cartones">
           {DESIGN_CHOICES.map((choice) => (
@@ -306,13 +310,24 @@ export function ControlPanel({
       <div className={styles.actions}>
         <button
           type="button"
-          className={styles.primary}
-          onClick={onGenerate}
-          disabled={songCount === 0 || generating}
+          className={styles.showCards}
+          onClick={onShowCards}
+          disabled={deckSize === 0 || generating}
         >
-          {generating ? "Armando…" : "Generar cartones"}
+          {generating
+            ? "Armando cartones…"
+            : deckSize === 0
+              ? "Ver cartones"
+              : deckSize === 1
+                ? "Ver el cartón"
+                : "Ver los " + deckSize + " cartones"}
         </button>
-        <button type="button" className={styles.secondary} onClick={onPrint} disabled={!canPrint}>
+        <button
+          type="button"
+          className={styles.print}
+          onClick={onPrint}
+          disabled={!canPrint || generating}
+        >
           Imprimir
         </button>
       </div>

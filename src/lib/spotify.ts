@@ -122,6 +122,18 @@ const HEADERS = { "user-agent": "Mozilla/5.0 (compatible; music-bingo)" };
 /** Short links the mobile app shares, which land on the full playlist URL. */
 const SHORT_LINK = /^https?:\/\/(?:spotify\.link|spotify\.app\.link)\/\S+$/;
 
+/** Whether the text is a link this app can load, so pasting it can load right away. */
+export function isLoadableLink(input: string): boolean {
+  const value = input.trim();
+  if (SHORT_LINK.test(value)) return true;
+  try {
+    extractSource(value);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 async function resolveSource(input: string, fetchImpl: typeof fetch): Promise<SpotifySource> {
   const value = input.trim();
   if (!SHORT_LINK.test(value)) return extractSource(value);
