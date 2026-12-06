@@ -1,4 +1,4 @@
-import { validateDeck, type Deck, type Issue, type Song } from "@/core";
+import { songKey, validateDeck, type Deck, type Issue, type Song } from "@/core";
 
 export interface DeckAudit {
   readonly pairs: number;
@@ -12,12 +12,11 @@ export interface DeckAudit {
   readonly issues: readonly Issue[];
 }
 
-const key = (song: Song) => song.title + " :: " + song.artist;
 
 /** Measures a finished deck so the numbers behind the rules can be shown. */
 export function auditDeck(deck: Deck, songsAvailable: number): DeckAudit {
   const sets = deck.cards.map(
-    (card) => new Set(card.cells.filter((cell): cell is Song => cell !== null).map(key)),
+    (card) => new Set(card.cells.filter((cell): cell is Song => cell !== null).map(songKey)),
   );
 
   let worstOverlap = 0;

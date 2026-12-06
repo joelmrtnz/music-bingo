@@ -1,4 +1,6 @@
 .sheet {
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
   display: flex;
   flex-direction: column;
   gap: 24px;

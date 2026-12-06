@@ -1,5 +1,5 @@
 :root {
-  --paper: #f6f0e4;
+  --paper: #faf8f4;
   --paper-deep: #ece3d2;
   --ink: #241f1a;
   --ink-soft: #6d6154;
@@ -11,6 +11,8 @@
 
   --shadow-print: 0 18px 40px -24px rgba(58, 42, 24, 0.45);
   --radius: 3px;
+  --radius-soft: 16px;
+  --shadow-soft: 0 1px 2px rgba(58, 42, 24, 0.06), 0 6px 18px -8px rgba(58, 42, 24, 0.18);
 }
 
 *,
@@ -25,6 +27,16 @@ body {
   padding: 0;
 }
 
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
 body {
   background-color: var(--paper);
   color: var(--ink);
@@ -32,11 +44,6 @@ body {
   font-size: 15px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
-  /* Paper tooth: a faint fibre pattern under everything. */
-  background-image:
-    radial-gradient(circle at 18% 12%, rgba(44, 93, 143, 0.07), transparent 42%),
-    radial-gradient(circle at 82% 8%, rgba(120, 108, 84, 0.05), transparent 38%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
 }
 
 h1,

@@ -3,7 +3,7 @@ import styles from "./StudioHeader.module.css";
 const AUTHOR = "https://github.com/joelmrtnz";
 
 interface Props {
-  readonly deckLabel: string;
+  readonly deckLabel: string | null;
 }
 
 export function StudioHeader({ deckLabel }: Props) {
@@ -12,8 +12,7 @@ export function StudioHeader({ deckLabel }: Props) {
       <div>
         <h1 className={styles.title}>Bingo Musical</h1>
         <p className={styles.blurb}>
-          Generador de cartones para imprimir: repartís uno por jugador, ponés la playlist en
-          aleatorio y cada uno tacha la canción que suena.
+          Armá cartones para imprimir con tu playlist de Spotify.
         </p>
       </div>
 
@@ -27,7 +26,7 @@ export function StudioHeader({ deckLabel }: Props) {
           </svg>
           Hecho por joelmrtnz
         </a>
-        <p className={styles.count}>{deckLabel}</p>
+        {deckLabel ? <p className={styles.count}>{deckLabel}</p> : null}
       </div>
     </header>
   );

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Fraunces, Karla, Pinyon_Script } from "next/font/google";
 
 import "./globals.css";
@@ -26,6 +26,10 @@ export const metadata: Metadata = {
   title: "Bingo Musical · Generador de cartones",
   description:
     "Convertí una playlist de Spotify en cartones de bingo para imprimir, con las reglas del juego verificadas antes de mandarlos a la impresora.",
+};
+
+export const viewport: Viewport = {
+  themeColor: "#faf8f4",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

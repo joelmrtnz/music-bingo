@@ -129,7 +129,39 @@ describe("generateDeck", () => {
       ).toThrowError(expect.objectContaining({ code: "IMPOSSIBLE_DISTINCTNESS" }));
     });
 
-    it("when the board itself makes no sense", () => {
+    it("with the numbers behind the refusal", () => {
+      expect(() => generateDeck({ songs: playlist(5), cards: 2 })).toThrowError(
+        expect.objectContaining({ details: { songs: 5, songsPerCard: 9 } }),
+      );
+    });
+  });
+
+  describe("when fitting cards to the playlist", () => {
+    it("builds as many cards as the rules allow instead of refusing", () => {
+      const deck = generateDeck({ songs: playlist(12), cards: 100, fitCards: true });
+
+      expect(deck.cards.length).toBeGreaterThanOrEqual(1);
+      expect(deck.cards.length).toBeLessThan(100);
+      expect(validateDeck(deck, { minDifferentSongs: deck.minDifferentSongs })).toEqual([]);
+    });
+
+    it("settles for one card when every second card would repeat the first", () => {
+      expect(generateDeck({ songs: playlist(9), cards: 5, fitCards: true }).cards).toHaveLength(1);
+    });
+
+    it("still builds every card the playlist can afford", () => {
+      expect(generateDeck({ songs: playlist(32), cards: 18, fitCards: true }).cards).toHaveLength(18);
+    });
+
+    it("still refuses a playlist shorter than one card", () => {
+      expect(() => generateDeck({ songs: playlist(5), cards: 2, fitCards: true })).toThrowError(
+        expect.objectContaining({ code: "NOT_ENOUGH_SONGS" }),
+      );
+    });
+  });
+
+  describe("refuses", () => {
+    it("a board that makes no sense", () => {
       expect(() => generateDeck({ songs: playlist(32), cards: 2, rows: 3, cols: 1 })).toThrowError(
         BingoError,
       );

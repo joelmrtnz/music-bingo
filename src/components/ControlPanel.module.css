@@ -1,66 +1,62 @@
 .panel {
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  gap: 40px;
 }
 
 .group {
   margin: 0;
-  padding: 0 0 14px;
+  padding: 0;
   border: 0;
-  border-bottom: 1px dashed var(--rule);
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 16px;
 }
 
-.group:last-of-type {
-  border-bottom: 0;
-  padding-bottom: 0;
-}
-
+/* A floated legend is laid out as a normal flex item, so the group's gap applies to it. */
 .legend {
+  float: left;
+  width: 100%;
   padding: 0;
   font-family: var(--font-display), Georgia, serif;
-  font-size: 11px;
+  font-size: 22px;
   font-weight: 600;
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
-  color: var(--accent);
+  line-height: 1.2;
 }
 
 .tabs {
   display: flex;
-  gap: 6px;
+  gap: 10px;
 }
 
 .tab,
 .tabActive {
   flex: 1;
-  padding: 7px 10px;
-  font-size: 13px;
-  letter-spacing: 0.04em;
-  background: transparent;
-  border: 1px solid var(--rule);
-  border-radius: var(--radius);
+  min-height: 48px;
+  padding: 10px 14px;
+  font-size: 16px;
+  background: #fff;
+  border: 0;
+  border-radius: var(--radius-soft);
+  box-shadow: var(--shadow-soft);
   cursor: pointer;
-  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+  transition: background 120ms ease, color 120ms ease, transform 120ms ease;
 }
 
-.tab:hover {
-  border-color: var(--ink-faint);
+.tab:active,
+.option:active {
+  transform: scale(0.97);
 }
 
 .tabActive {
   composes: tab;
   background: var(--ink);
-  border-color: var(--ink);
   color: var(--paper);
 }
 
 .row {
   display: flex;
-  gap: 8px;
+  gap: 10px;
 }
 
 .row .input {
@@ -71,17 +67,13 @@
 .input,
 .textarea {
   width: 100%;
-  padding: 8px 11px;
-  background: rgba(255, 255, 255, 0.72);
-  border: 1px solid var(--rule);
-  border-radius: var(--radius);
-  font-size: 14px;
-  transition: border-color 120ms ease, background 120ms ease;
-}
-
-.input:hover,
-.textarea:hover {
-  border-color: var(--ink-faint);
+  min-height: 48px;
+  padding: 12px 16px;
+  background: #fff;
+  border: 0;
+  border-radius: var(--radius-soft);
+  box-shadow: var(--shadow-soft);
+  font-size: 16px;
 }
 
 .textarea {
@@ -93,70 +85,67 @@
 .field {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 8px;
   flex: 1;
   min-width: 0;
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 15px;
   color: var(--ink-soft);
 }
 
 .field .input {
-  text-transform: none;
-  letter-spacing: 0;
-  font-size: 14px;
   color: var(--ink);
 }
 
 .pair {
   display: flex;
-  gap: 10px;
+  gap: 12px;
 }
 
 .half {
-  flex: 0 1 calc(50% - 5px);
+  flex: 0 1 calc(50% - 6px);
 }
 
-.sizes {
+.options {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
 }
 
-.size,
-.sizeActive {
+.option,
+.optionActive {
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  padding: 9px 8px;
+  gap: 4px;
+  padding: 14px 12px;
   text-align: left;
-  background: rgba(255, 255, 255, 0.6);
-  border: 1px solid var(--rule);
-  border-radius: var(--radius);
+  background: #fff;
+  border: 0;
+  border-radius: var(--radius-soft);
+  box-shadow: var(--shadow-soft);
   cursor: pointer;
-  transition: border-color 120ms ease, box-shadow 120ms ease, background 120ms ease;
+  transition: background 120ms ease, transform 120ms ease;
 }
 
-.size:hover {
-  border-color: var(--ink-faint);
-}
-
-.sizeActive {
-  composes: size;
+.optionActive {
+  composes: option;
   background: var(--accent-wash);
-  border-color: var(--accent);
-  box-shadow: inset 0 0 0 1px var(--accent);
+  box-shadow: none;
 }
 
-.sizeLabel {
+.designSample {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.optionLabel {
   font-family: var(--font-display), Georgia, serif;
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 600;
 }
 
-.sizeHint {
-  font-size: 11px;
+.optionHint {
+  font-size: 14px;
   color: var(--ink-soft);
   font-variant-numeric: tabular-nums;
 }
@@ -164,46 +153,46 @@
 .swatches {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  /* A legend sits outside the fieldset's flex flow, so the row needs its own
-     breathing room under the label. */
-  margin-top: 5px;
+  gap: 10px;
 }
 
 .swatch,
 .swatchActive {
-  width: 24px;
-  height: 24px;
+  width: 34px;
+  height: 34px;
   padding: 0;
-  border: 1px solid rgba(0, 0, 0, 0.12);
+  border: 1px solid rgba(0, 0, 0, 0.08);
   border-radius: 50%;
   cursor: pointer;
-  transition: transform 120ms ease, box-shadow 120ms ease;
+  transition: transform 120ms ease;
 }
 
-.swatch:hover {
-  transform: scale(1.09);
+@media (hover: hover) and (pointer: fine) {
+  .swatch:hover {
+    transform: scale(1.09);
+  }
 }
 
-/* The selected ring is drawn inside the circle: an outer ring would reach up
-   into the legend above the row. */
 .swatchActive {
   composes: swatch;
   border-color: var(--ink);
   border-width: 2px;
-  box-shadow: inset 0 0 0 2px var(--paper);
+  box-shadow: inset 0 0 0 3px var(--paper);
 }
 
 .checkbox {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 13px;
+  gap: 10px;
+  font-size: 16px;
   color: var(--ink-soft);
   cursor: pointer;
 }
 
 .checkbox input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
   accent-color: var(--accent);
 }
 
@@ -211,14 +200,13 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
   margin: 0;
-  padding: 9px 12px;
-  background: rgba(255, 255, 255, 0.8);
-  border: 1px solid var(--rule);
-  border-left: 3px solid var(--accent);
-  border-radius: var(--radius);
-  font-size: 13px;
+  padding: 14px 16px;
+  background: #fff;
+  border-radius: var(--radius-soft);
+  box-shadow: var(--shadow-soft);
+  font-size: 15px;
 }
 
 .ticket span {
@@ -227,13 +215,24 @@
   white-space: nowrap;
 }
 
+.hint {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+.hintOver {
+  composes: hint;
+  color: var(--accent-deep);
+  font-weight: 700;
+}
+
 .error {
   margin: 0;
-  padding: 9px 12px;
+  padding: 14px 16px;
   background: var(--accent-wash);
-  border-left: 3px solid var(--accent-deep);
-  border-radius: var(--radius);
-  font-size: 13px;
+  border-radius: var(--radius-soft);
+  font-size: 15px;
   color: var(--accent-deep);
 }
 
@@ -243,56 +242,44 @@
   position: sticky;
   bottom: 0;
   display: flex;
-  gap: 10px;
-  padding: 12px 0 2px;
-  border-top: 1px dashed var(--rule);
+  gap: 12px;
+  padding: 16px 0 4px;
   background: var(--paper);
 }
 
 .primary,
 .secondary {
   flex: 1;
-  padding: 12px 14px;
-  border-radius: var(--radius);
-  font-size: 13px;
+  min-height: 56px;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: var(--radius-soft);
+  font-size: 15px;
   font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   cursor: pointer;
-  transition: transform 120ms ease, box-shadow 120ms ease, background 120ms ease;
+  transition: transform 120ms ease, background 120ms ease;
 }
 
 .primary {
   background: var(--accent);
-  border: 1px solid var(--accent-deep);
   color: #fff;
-  box-shadow: 3px 3px 0 var(--accent-deep);
-}
-
-.primary:hover:not(:disabled) {
-  transform: translate(-1px, -1px);
-  box-shadow: 4px 4px 0 var(--accent-deep);
-}
-
-.primary:active:not(:disabled) {
-  transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0 var(--accent-deep);
+  box-shadow: var(--shadow-soft);
 }
 
 .secondary {
-  background: transparent;
-  border: 1px solid var(--ink);
+  background: #fff;
   color: var(--ink);
+  box-shadow: var(--shadow-soft);
 }
 
-.secondary:hover:not(:disabled) {
-  background: var(--ink);
-  color: var(--paper);
+.primary:active:not(:disabled),
+.secondary:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
 .primary:disabled,
 .secondary:disabled {
-  opacity: 0.35;
+  opacity: 0.4;
   cursor: not-allowed;
   box-shadow: none;
   transform: none;
@@ -305,5 +292,59 @@
   .actions {
     position: static;
     background: none;
+  }
+}
+
+.row .secondary {
+  flex: none;
+  min-height: 48px;
+}
+
+/* Two fields side by side get too narrow to type in on a phone. */
+@media (max-width: 480px) {
+  .pair,
+  .actions {
+    flex-direction: column;
+  }
+
+  .half {
+    flex-basis: auto;
+  }
+
+  /* Option cards become full-width rows: name on the left, detail on the right. */
+  .options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .option,
+  .optionActive {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 56px;
+    padding: 12px 16px;
+  }
+}
+
+@media (max-width: 360px) {
+  .tabs {
+    gap: 8px;
+  }
+
+  .tab,
+  .tabActive {
+    padding: 10px;
+    font-size: 15px;
+  }
+
+  .swatches {
+    gap: 6px;
+  }
+
+  .swatch,
+  .swatchActive {
+    width: 28px;
+    height: 28px;
   }
 }

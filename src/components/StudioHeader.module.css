@@ -4,8 +4,7 @@
   justify-content: space-between;
   gap: 40px;
   flex: none;
-  padding: 18px 0 10px;
-  border-bottom: 2px solid var(--ink);
+  padding: 40px 0 24px;
   animation: rise 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
@@ -19,8 +18,8 @@
 /* The one thing a first-time visitor gets wrong: this makes cards, it is not
    the game itself. */
 .blurb {
-  margin: 6px 0 0;
-  font-size: 14px;
+  margin: 14px 0 0;
+  font-size: 17px;
   color: var(--ink-soft);
 }
 
@@ -29,7 +28,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 6px;
+  gap: 10px;
   text-align: right;
 }
 
@@ -44,9 +43,11 @@
   transition: color 120ms ease, border-color 120ms ease;
 }
 
-.source:hover {
-  color: var(--accent);
-  border-bottom-color: var(--accent);
+@media (hover: hover) and (pointer: fine) {
+  .source:hover {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
 }
 
 .mark {
@@ -72,8 +73,8 @@
   .header {
     flex-direction: column;
     align-items: flex-start;
-    gap: 14px;
-    padding-top: 30px;
+    gap: 24px;
+    padding-top: 40px;
   }
 
   .meta {

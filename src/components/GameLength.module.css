@@ -1,0 +1,76 @@
+.panel {
+  margin-bottom: 16px;
+  padding: 20px 24px;
+  background: #fff;
+  border-radius: 24px;
+  box-shadow: var(--shadow-soft);
+}
+
+.title {
+  margin: 0;
+  font-size: 20px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 16px 0 0;
+}
+
+.stat {
+  padding: 14px 16px;
+  background: var(--accent-wash);
+  border-radius: var(--radius-soft);
+}
+
+.stat dt {
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+.stat dd {
+  display: flex;
+  flex-direction: column;
+  margin: 4px 0 0;
+}
+
+.stat strong {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--accent-deep);
+}
+
+.stat span {
+  font-size: 13px;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.note {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+/* Side by side, the big numbers wrap in a phone-width column; stacked, each reads on one line. */
+@media (max-width: 520px) {
+  .stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stat dd {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+}
+
+@media print {
+  .panel {
+    display: none;
+  }
+}

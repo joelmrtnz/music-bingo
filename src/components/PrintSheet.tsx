@@ -1,4 +1,5 @@
 import type { Deck } from "@/core";
+import type { Design } from "@/lib/designs";
 import { paletteFor, type PaletteChoice } from "@/lib/palettes";
 
 import { BingoCard, type CardTexts } from "./BingoCard";
@@ -9,6 +10,7 @@ interface Props {
   readonly texts: CardTexts;
   readonly cardsPerPage: number;
   readonly palette: PaletteChoice;
+  readonly design: Design;
 }
 
 function paginate<T>(items: readonly T[], perPage: number): T[][] {
@@ -23,7 +25,7 @@ function paginate<T>(items: readonly T[], perPage: number): T[][] {
  * The printable artefact: A4 pages sized in millimetres, so the browser's own
  * "save as PDF" produces the same sheet the screen shows.
  */
-export function PrintSheet({ deck, texts, cardsPerPage, palette }: Props) {
+export function PrintSheet({ deck, texts, cardsPerPage, palette, design }: Props) {
   return (
     <div className={styles.sheet}>
       {paginate(deck.cards, cardsPerPage).map((cards, pageIndex) => (
@@ -50,6 +52,7 @@ export function PrintSheet({ deck, texts, cardsPerPage, palette }: Props) {
               <BingoCard
                 card={card}
                 palette={paletteFor(card.number, palette)}
+                design={design}
                 texts={texts}
               />
             </div>

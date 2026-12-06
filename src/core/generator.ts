@@ -1,7 +1,15 @@
 import { BOARD_SIZES, DEFAULT_SIZE } from "./presets";
 import { randomFloat, randomInt, shuffle } from "./random";
 import { validateDeck } from "./validator";
-import { BingoError, type BoardSize, type Card, type Cell, type Deck, type Song } from "./types";
+import {
+  BingoError,
+  songKey,
+  type BoardSize,
+  type Card,
+  type Cell,
+  type Deck,
+  type Song,
+} from "./types";
 
 export interface GenerateOptions {
   readonly songs: readonly Song[];
@@ -20,24 +28,32 @@ export interface GenerateOptions {
   readonly minDifferentSongs?: number | "auto";
   /** How many candidate cards to try before settling for the best one seen. */
   readonly candidatesPerCard?: number;
+  /**
+   * Return as many cards as the playlist allows instead of refusing when it
+   * cannot reach `cards`; the deck then holds fewer cards than requested.
+   */
+  readonly fitCards?: boolean;
 }
 
 const DEFAULTS = {
   freeCellPerRow: true,
   minDifferentSongs: "auto",
   candidatesPerCard: 5000,
+  fitCards: false,
 } as const;
+
+/** Fresh searches tried when a fitted deck comes up short, keeping the longest. */
+const FIT_ATTEMPTS = 3;
 
 /** What "auto" aims for when the playlist is long enough to allow it. */
 const PREFERRED_DIFFERENCE = 3;
 
 
-const key = (song: Song) => song.title + " :: " + song.artist;
 
 function dedupe(songs: readonly Song[]): { unique: Song[]; removed: number } {
   const seen = new Map<string, Song>();
   for (const song of songs) {
-    if (!seen.has(key(song))) seen.set(key(song), song);
+    if (!seen.has(songKey(song))) seen.set(songKey(song), song);
   }
   return { unique: [...seen.values()], removed: songs.length - seen.size };
 }
@@ -70,6 +86,7 @@ export function generateDeck(options: GenerateOptions): Deck {
       "NOT_ENOUGH_SONGS",
       "A " + rows + " by " + cols + " card needs " + songsPerCard +
         " songs; the playlist has " + poolSize + ".",
+      { songs: poolSize, songsPerCard },
     );
   }
 
@@ -83,22 +100,31 @@ export function generateDeck(options: GenerateOptions): Deck {
       ? Math.max(1, Math.min(PREFERRED_DIFFERENCE, bestPossibleDifference))
       : settings.minDifferentSongs;
 
-  if (settings.cards > 1 && bestPossibleDifference < minDifferent) {
+  // Only one card can meet the floor, so fitting settles for that one card.
+  const onlyOneFits = bestPossibleDifference < minDifferent;
+  if (settings.cards > 1 && onlyOneFits && !settings.fitCards) {
     const missing = songsPerCard + minDifferent - poolSize;
     throw new BingoError(
       "IMPOSSIBLE_DISTINCTNESS",
       "Two cards of " + songsPerCard + " songs can differ by at most " +
         bestPossibleDifference + " when only " + poolSize +
         " songs are available. Add " + missing + " more songs or use a smaller board.",
+      { songs: poolSize, songsPerCard },
     );
   }
 
-  const picks = selectSongSets(poolSize, songsPerCard, {
-    cards: settings.cards,
+  const search = {
+    cards: onlyOneFits ? 1 : settings.cards,
     minDifferentSongs: minDifferent,
     candidatesPerCard: settings.candidatesPerCard,
     forcedOverlap,
-  });
+    fitCards: settings.fitCards,
+  };
+  let picks = selectSongSets(poolSize, songsPerCard, search);
+  for (let attempt = 1; attempt < FIT_ATTEMPTS && picks.length < search.cards; attempt += 1) {
+    const retry = selectSongSets(poolSize, songsPerCard, search);
+    if (retry.length > picks.length) picks = retry;
+  }
   const cards: Card[] = picks.map((indexes, index) => ({
     number: index + 1,
     rows,
@@ -143,6 +169,7 @@ function selectSongSets(
     minDifferentSongs: number;
     candidatesPerCard: number;
     forcedOverlap: number;
+    fitCards: boolean;
   },
 ): number[][] {
   const maxShared = songsPerCard - settings.minDifferentSongs;
@@ -190,11 +217,13 @@ function selectSongSets(
     }
 
     if (best === null || bestWorst > maxShared) {
+      if (settings.fitCards) break;
       throw new BingoError(
         "GENERATOR_FAILED",
         "Could not build card " + (cardIndex + 1) + " while keeping " +
           settings.minDifferentSongs +
           " songs different from every other card. Try fewer cards or a longer playlist.",
+        { songs: poolSize, songsPerCard },
       );
     }
 

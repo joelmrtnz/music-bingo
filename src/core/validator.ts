@@ -1,11 +1,10 @@
-import type { Card, Deck, Issue, Song } from "./types";
+import { songKey, type Card, type Deck, type Issue, type Song } from "./types";
 
 export interface ValidateOptions {
   /** Minimum number of songs any two cards must NOT share. Defaults to 3. */
   readonly minDifferentSongs?: number;
 }
 
-const key = (song: Song) => song.title + " :: " + song.artist;
 
 const songsOf = (card: Card): Song[] => card.cells.filter((cell): cell is Song => cell !== null);
 
@@ -20,7 +19,7 @@ export function validateDeck(deck: Deck, options: ValidateOptions = {}): Issue[]
 
   for (const card of deck.cards) {
     const songs = songsOf(card);
-    const keys = songs.map(key);
+    const keys = songs.map(songKey);
     const unique = new Set(keys);
     sets.push(unique);
 

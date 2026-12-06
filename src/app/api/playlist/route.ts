@@ -15,7 +15,7 @@ export async function POST(request: Request) {
   }
 
   if (typeof url !== "string" || url.trim().length === 0) {
-    return NextResponse.json({ error: "Pegá el link de una playlist de Spotify." }, { status: 400 });
+    return NextResponse.json({ error: "Pegá el link de una playlist o un álbum de Spotify." }, { status: 400 });
   }
 
   try {

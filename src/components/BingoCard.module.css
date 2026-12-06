@@ -77,6 +77,7 @@
 .title {
   font-weight: 500;
   line-height: 1.18;
+  overflow-wrap: anywhere;
   color: var(--card-ink);
 }
 
@@ -98,6 +99,24 @@
   font-style: italic;
   line-height: 1.15;
   color: var(--card-soft);
+}
+
+/* A cell has a fixed height: a long title or a long list of artists is cut with an ellipsis. */
+.title,
+.artist {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.title {
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
+.artist {
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
 .free {
@@ -137,4 +156,71 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* Moderno: a bold sans headline, straight edges and no flourishes. */
+.card[data-design="modern"] {
+  border-width: 1.4mm;
+  border-radius: 1.5mm;
+}
+
+[data-design="modern"] .headline {
+  font-family: var(--font-body), "Helvetica Neue", sans-serif;
+  font-size: 26pt;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+[data-design="modern"] .rule {
+  width: 100%;
+}
+
+[data-design="modern"] .rule span {
+  display: none;
+}
+
+[data-design="modern"] .cell {
+  border-radius: 1mm;
+}
+
+[data-design="modern"] .title {
+  font-weight: 700;
+}
+
+[data-design="modern"] .artist {
+  font-style: normal;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+[data-design="modern"] .free {
+  border-style: solid;
+}
+
+/* Clásico: a serif poster headline inside a double frame, square corners. */
+.card[data-design="classic"] {
+  border-style: double;
+  border-width: 2.4mm;
+  border-radius: 0;
+}
+
+[data-design="classic"] .headline {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 28pt;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+[data-design="classic"] .cell {
+  border-radius: 0;
+}
+
+[data-design="classic"] .title {
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 600;
+}
+
+[data-design="classic"] .free {
+  border-style: dotted;
 }

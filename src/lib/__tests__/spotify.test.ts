@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   PlaylistError,
-  extractPlaylistId,
+  extractSource,
   fetchPlaylist,
   parsePlaylistPage,
   parseSongList,
@@ -17,26 +17,58 @@ const fixture = readFileSync(
 
 const ID = "3F4d3UHVUzh54pQ25smJ4l";
 
-describe("extractPlaylistId", () => {
+describe("extractSource", () => {
   it.each([
     "https://open.spotify.com/playlist/" + ID,
     "https://open.spotify.com/playlist/" + ID + "?si=abc&utm_source=whatsapp",
     "https://open.spotify.com/intl-es/playlist/" + ID,
     "spotify:playlist:" + ID,
     ID,
-  ])("reads the id from %s", (input) => {
-    expect(extractPlaylistId(input)).toBe(ID);
+  ])("reads a playlist from %s", (input) => {
+    expect(extractSource(input)).toEqual({ kind: "playlist", id: ID });
+  });
+
+  it.each([
+    "https://open.spotify.com/album/" + ID,
+    "https://open.spotify.com/intl-es/album/" + ID + "?si=abc",
+    "spotify:album:" + ID,
+  ])("reads an album from %s", (input) => {
+    expect(extractSource(input)).toEqual({ kind: "album", id: ID });
   });
 
   it("rejects anything else", () => {
-    expect(() => extractPlaylistId("https://example.com/playlist/123")).toThrowError(PlaylistError);
-    expect(() => extractPlaylistId("")).toThrowError(
+    expect(() => extractSource("https://example.com/playlist/123")).toThrowError(PlaylistError);
+    expect(() => extractSource("https://open.spotify.com/artist/" + ID)).toThrowError(
+      PlaylistError,
+    );
+    expect(() => extractSource("")).toThrowError(
       expect.objectContaining({ code: "INVALID_URL" }),
     );
   });
 });
 
 describe("parsePlaylistPage", () => {
+  it("lets a long list of artists wrap", () => {
+    const data = {
+      props: {
+        pageProps: {
+          state: {
+            data: {
+              entity: {
+                name: "x",
+                trackList: [{ title: "Song", subtitle: "Justice,\u00a0Tame Impala,\u00a0SZA" }],
+              },
+            },
+          },
+        },
+      },
+    };
+    const html =
+      '<script id="__NEXT_DATA__" type="application/json">' + JSON.stringify(data) + "</script>";
+
+    expect(parsePlaylistPage(html, ID).songs[0]?.artist).toBe("Justice, Tame Impala, SZA");
+  });
+
   it("reads name, owner and tracks from a real embed page", () => {
     const playlist = parsePlaylistPage(fixture, ID);
 
@@ -87,6 +119,44 @@ describe("fetchPlaylist", () => {
 
     expect(calls).toEqual(["https://open.spotify.com/embed/playlist/" + ID]);
     expect(playlist.songs).toHaveLength(5);
+  });
+
+  it("asks for the album embed page when given an album", async () => {
+    const calls: string[] = [];
+    const fakeFetch = (async (url: string) => {
+      calls.push(String(url));
+      return new Response(fixture, { status: 200 });
+    }) as unknown as typeof fetch;
+
+    await fetchPlaylist("https://open.spotify.com/album/" + ID, fakeFetch);
+
+    expect(calls).toEqual(["https://open.spotify.com/embed/album/" + ID]);
+  });
+
+  it("follows a short link from the mobile app to its playlist", async () => {
+    const calls: string[] = [];
+    const fakeFetch = (async (url: string) => {
+      calls.push(String(url));
+      if (String(url).startsWith("https://spotify.link/")) {
+        return new Response('<a href="https://open.spotify.com/playlist/' + ID + '?si=x">', {
+          status: 200,
+        });
+      }
+      return new Response(fixture, { status: 200 });
+    }) as unknown as typeof fetch;
+
+    const playlist = await fetchPlaylist("https://spotify.link/AbCdEf123", fakeFetch);
+
+    expect(calls[1]).toBe("https://open.spotify.com/embed/playlist/" + ID);
+    expect(playlist.songs).toHaveLength(5);
+  });
+
+  it("rejects a short link that leads nowhere", async () => {
+    const fakeFetch = (async () => new Response("<html></html>", { status: 200 })) as unknown as typeof fetch;
+
+    await expect(fetchPlaylist("https://spotify.link/nothing", fakeFetch)).rejects.toThrowError(
+      expect.objectContaining({ code: "INVALID_URL" }),
+    );
   });
 
   it("surfaces a failed request", async () => {

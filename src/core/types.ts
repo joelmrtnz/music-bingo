@@ -3,6 +3,9 @@ export interface Song {
   readonly artist: string;
 }
 
+/** Identity of a song across a playlist: two entries with the same title and artist are one song. */
+export const songKey = (song: Song) => song.title + " :: " + song.artist;
+
 /** A cell is either a song to cross off, or a free (unused) slot. */
 export type Cell = Song | null;
 
@@ -49,10 +52,18 @@ export type ErrorCode =
   | "INVALID_BOARD"
   | "GENERATOR_FAILED";
 
+/** The numbers behind a refusal, so an interface can explain it in its own words. */
+export interface BingoErrorDetails {
+  /** Distinct songs available after duplicates are dropped. */
+  readonly songs?: number;
+  readonly songsPerCard?: number;
+}
+
 export class BingoError extends Error {
   constructor(
     readonly code: ErrorCode,
     message: string,
+    readonly details: BingoErrorDetails = {},
   ) {
     super(message);
     this.name = "BingoError";

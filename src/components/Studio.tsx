@@ -2,15 +2,24 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import { generateDeck, type Deck, type Song } from "@/core";
+import {
+  BingoError,
+  generateDeck,
+  songKey,
+  simulateGame,
+  type Deck,
+  type GameLength as Length,
+  type Song,
+} from "@/core";
 import { auditDeck } from "@/lib/audit";
-import { describeError } from "@/lib/messages";
-import { SAMPLE_PLAYLIST } from "@/lib/sample";
+import { cardsLimitNotice, describeError } from "@/lib/messages";
+import { DEFAULT_DESIGN } from "@/lib/designs";
 import { ROTATE } from "@/lib/palettes";
-import { parseSongList } from "@/lib/spotify";
+import { EMBED_TRACK_LIMIT, parseSongList } from "@/lib/spotify";
 
 import { AuditPanel } from "./AuditPanel";
-import { ControlPanel, type PanelState } from "./ControlPanel";
+import { ControlPanel, MAX_CARDS, type PanelState } from "./ControlPanel";
+import { GameLength } from "./GameLength";
 import { PrintSheet } from "./PrintSheet";
 import { StudioHeader } from "./StudioHeader";
 import styles from "./Studio.module.css";
@@ -19,6 +28,9 @@ const MM_TO_PX = 96 / 25.4;
 const PAGE_WIDTH = 210 * MM_TO_PX;
 const PAGE_HEIGHT = 297 * MM_TO_PX;
 const PAGE_GAP = 24;
+/** A short search is enough to tell how many cards a playlist supports. */
+const ESTIMATE_CANDIDATES = 500;
+const ESTIMATE_DELAY_MS = 400;
 
 const INITIAL: PanelState = {
   mode: "spotify",
@@ -30,6 +42,7 @@ const INITIAL: PanelState = {
   cols: 4,
   cards: 18,
   palette: ROTATE,
+  design: DEFAULT_DESIGN,
   headline: "Bingo Musical",
   occasion: "",
   footnote: "Tachá la canción cuando suene",
@@ -37,10 +50,15 @@ const INITIAL: PanelState = {
 
 export function Studio() {
   const [panel, setPanel] = useState<PanelState>(INITIAL);
-  const [loaded, setLoaded] = useState<{ name: string; songs: Song[] } | null>(SAMPLE_PLAYLIST);
+  const [loaded, setLoaded] = useState<{ name: string; songs: Song[] } | null>(null);
   const [deck, setDeck] = useState<Deck | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [deckError, setDeckError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [gameLength, setGameLength] = useState<Length | null>(null);
+  const [maxCards, setMaxCards] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
+  const [generating, setGenerating] = useState(false);
   const [scale, setScale] = useState(1);
   const preview = useRef<HTMLElement>(null);
 
@@ -49,21 +67,43 @@ export function Studio() {
     [panel.mode, panel.manual, loaded],
   );
 
+  // Albums repeat a song as remaster, demo and live takes; the cards count each song once.
+  const uniqueSongs = useMemo(() => new Set(songs.map(songKey)).size, [songs]);
+
   const cardsPerPage = deck && deck.rows * deck.cols >= 16 ? 1 : 2;
   const pageCount = deck ? Math.ceil(deck.cards.length / cardsPerPage) : 0;
   const audit = useMemo(
-    () => (deck ? auditDeck(deck, songs.length) : null),
+    () => (deck ? auditDeck(deck, songs.length - deck.duplicatesRemoved) : null),
     [deck, songs.length],
   );
 
-  // First paint starts from the sample playlist so the studio is never empty.
-  // Deck generation reads the CSPRNG, so it has to happen on the client only.
-  const seeded = useRef(false);
+  const shape = useMemo(
+    () => (panel.customShape ? { rows: panel.rows, cols: panel.cols } : {}),
+    [panel.customShape, panel.rows, panel.cols],
+  );
+
+  // Re-estimate when the songs or the board change; the delay waits out typing in the list.
   useEffect(() => {
-    if (seeded.current) return;
-    seeded.current = true;
-    generate();
-  });
+    setMaxCards(null);
+    if (songs.length === 0) return;
+    const timer = setTimeout(() => {
+      try {
+        const fitted = generateDeck({
+          songs,
+          cards: MAX_CARDS,
+          size: panel.size,
+          fitCards: true,
+          candidatesPerCard: ESTIMATE_CANDIDATES,
+          ...shape,
+        });
+        setMaxCards(fitted.cards.length);
+      } catch (cause) {
+        // Zero says "not even one card"; any other refusal is the board's, not the playlist's.
+        setMaxCards(cause instanceof BingoError && cause.code === "NOT_ENOUGH_SONGS" ? 0 : null);
+      }
+    }, ESTIMATE_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [songs, panel.size, shape]);
 
   useEffect(() => {
     const element = preview.current;
@@ -77,12 +117,15 @@ export function Studio() {
 
   const update = <K extends keyof PanelState>(field: K, value: PanelState[K]) => {
     setPanel((current) => ({ ...current, [field]: value }));
-    if (field === "mode") setError(null);
+    if (field === "mode") {
+      setLoadError(null);
+      setDeckError(null);
+    }
   };
 
   const loadPlaylist = async () => {
     setLoading(true);
-    setError(null);
+    setLoadError(null);
     try {
       const response = await fetch("/api/playlist", {
         method: "POST",
@@ -99,35 +142,58 @@ export function Studio() {
       }
       const playlist = payload as { name: string; songs: Song[] };
       setLoaded({ name: playlist.name, songs: playlist.songs });
-      setDeck(null);
+      generate(playlist.songs);
     } catch (cause) {
       setLoaded(null);
-      setError(cause instanceof Error ? cause.message : "No se pudo leer esa playlist.");
+      setDeck(null);
+      setDeckError(null);
+      setNotice(null);
+      setGameLength(null);
+      setLoadError(cause instanceof Error ? cause.message : "No se pudo leer esa playlist.");
     } finally {
       setLoading(false);
     }
   };
 
-  const generate = () => {
-    setError(null);
+  const generate = (source: readonly Song[] = songs) => {
+    setGenerating(true);
+    // Let the button repaint as busy before the search blocks the main thread.
+    requestAnimationFrame(() =>
+      setTimeout(() => {
+        buildDeck(source);
+        setGenerating(false);
+      }, 0),
+    );
+  };
+
+  const buildDeck = (source: readonly Song[]) => {
+    setDeckError(null);
+    setNotice(null);
+    setGameLength(null);
+    const { cards } = panel;
     try {
-      setDeck(
-        generateDeck({
-          songs,
-          cards: panel.cards,
-          size: panel.size,
-          ...(panel.customShape ? { rows: panel.rows, cols: panel.cols } : {}),
-        }),
-      );
+      const next = generateDeck({
+        songs: source,
+        cards,
+        size: panel.size,
+        fitCards: true,
+        ...shape,
+      });
+      setDeck(next);
+      setGameLength(simulateGame(next, source));
+      if (next.cards.length < cards) {
+        setNotice(cardsLimitNotice(source.length - next.duplicatesRemoved, next.cards.length));
+      }
     } catch (cause) {
       setDeck(null);
-      setError(describeError(cause, "No se pudo armar el mazo."));
+      setDeckError(describeError(cause, "No se pudo armar el mazo."));
     }
   };
 
   const deckLabel = deck
-    ? deck.cards.length + " cartones · " + pageCount + " hojas listas"
-    : "Sin cartones todavía";
+    ? deck.cards.length + (deck.cards.length === 1 ? " cartón · " : " cartones · ") +
+      pageCount + (pageCount === 1 ? " hoja lista" : " hojas listas")
+    : null;
 
   return (
     <div className={styles.app}>
@@ -139,18 +205,27 @@ export function Studio() {
             state={panel}
             onChange={update}
             onLoadPlaylist={loadPlaylist}
-            onGenerate={generate}
+            onGenerate={() => generate()}
             onPrint={() => window.print()}
             loading={loading}
-            songCount={songs.length}
+            generating={generating}
+            songCount={uniqueSongs}
+            truncated={panel.mode === "spotify" && songs.length >= EMBED_TRACK_LIMIT}
+            maxCards={maxCards}
             playlistName={panel.mode === "spotify" ? (loaded?.name ?? null) : null}
-            error={error}
+            error={loadError}
             canPrint={deck !== null}
           />
         </aside>
 
         <main className={styles.preview} ref={preview}>
           <div className={styles.column} style={{ width: PAGE_WIDTH * scale }}>
+            {notice ? (
+              <p className={styles.notice} role="status">
+                {notice}
+              </p>
+            ) : null}
+            {gameLength ? <GameLength length={gameLength} /> : null}
             {deck && audit ? (
               <AuditPanel audit={audit} songsPerCard={deck.songsPerCard} />
             ) : null}
@@ -167,6 +242,7 @@ export function Studio() {
                   deck={deck}
                   cardsPerPage={cardsPerPage}
                   palette={panel.palette}
+                  design={panel.design}
                   texts={{
                     headline: panel.headline,
                     occasion: panel.occasion,
@@ -175,9 +251,18 @@ export function Studio() {
                 />
               </div>
             ) : (
-              <p className={styles.empty}>
-                Cargá una playlist y tocá <strong>Generar cartones</strong>. La hoja para imprimir
-                aparece acá, igual a como va a salir en papel.
+              <p
+                className={deckError ? styles.emptyError : styles.empty}
+                role={deckError ? "alert" : undefined}
+              >
+                <span>
+                  {deckError ?? (
+                    <>
+                      Cargá una playlist y tocá <strong>Generar cartones</strong>. La hoja para
+                      imprimir aparece acá, igual a como va a salir en papel.
+                    </>
+                  )}
+                </span>
               </p>
             )}
           </div>

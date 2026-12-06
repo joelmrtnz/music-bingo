@@ -51,6 +51,10 @@ deck. Two cards of N songs drawn from a pool of P always share at least `2N - P`
 10 songs and 9 per card no pair can differ by 3: that throws `IMPOSSIBLE_DISTINCTNESS` with the
 number of songs you would need to add.
 
+`fitCards: true` trades the refusal for as many cards as the rules allow: ask for 100 cards from 12 songs and you get the few that stay distinct, in a deck shorter than requested. The studio uses it and tells the player how many cards their playlist supports.
+
+`simulateGame(deck, songs)` plays the playlist in random order 500 times over a finished deck and returns the median number of songs until the first line and the first full card; the studio turns it into minutes at 40 seconds per song.
+
 ## How the deck is built
 
 Cards are chosen one at a time. For each card the generator draws thousands of candidate song
@@ -68,9 +72,12 @@ words so per-value calls do not dominate the run.
 ## Printing
 
 There is no PDF library here. The sheet is laid out in real millimetres on A4 pages, the preview
-scales that exact markup down to fit the column, and **Print / Save PDF** hands it to the
-browser's own print pipeline. What you see is literally what gets printed, and the app ships zero
+scales that exact markup down to fit the column, and **Imprimir** hands it to the browser's own
+print pipeline (which also saves to PDF). Card colours are printed without ticking "Background
+graphics", thanks to `print-color-adjust: exact`. What you see is literally what gets printed, and the app ships zero
 rendering dependencies.
+
+Cards come in three looks that keep the same colours: Elegante (script headline), Moderno (bold sans, straight edges) and Clásico (serif headline in a double frame). Each is a set of `[data-design]` rules over the same card markup.
 
 Two cards per A4 page (one for large boards), with a dashed cut guide running edge to edge.
 

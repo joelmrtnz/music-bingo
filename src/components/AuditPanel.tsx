@@ -11,6 +11,7 @@ interface Check {
   readonly label: string;
   readonly detail: string;
   readonly failed: boolean;
+  readonly pair?: boolean;
 }
 
 export function AuditPanel({ audit, songsPerCard }: Props) {
@@ -34,8 +35,9 @@ export function AuditPanel({ audit, songsPerCard }: Props) {
     },
     {
       label: "No hay dos cartones iguales",
-      detail: audit.pairs + " pares comparados",
+      detail: audit.pairs + (audit.pairs === 1 ? " par comparado" : " pares comparados"),
       failed: broke("IDENTICAL_CARDS"),
+      pair: true,
     },
     {
       label: "Los cartones son lo más distintos posible",
@@ -43,15 +45,21 @@ export function AuditPanel({ audit, songsPerCard }: Props) {
         "el par más parecido difiere en " + audit.minDifferent + " de " + songsPerCard +
         " canciones",
       failed: broke("CARDS_TOO_SIMILAR"),
+      pair: true,
     },
     {
       label: "La playlist se reparte pareja",
       detail:
-        audit.songsUsed + " de " + audit.songsAvailable + " canciones usadas, entre " +
-        audit.leastUsed + " y " + audit.mostUsed + " veces cada una",
+        audit.songsUsed + " de " + audit.songsAvailable + " canciones usadas, " +
+        (audit.leastUsed === audit.mostUsed
+          ? audit.mostUsed + (audit.mostUsed === 1 ? " vez" : " veces")
+          : "entre " + audit.leastUsed + " y " + audit.mostUsed + " veces") +
+        " cada una",
       failed: false,
     },
   ];
+  // A single card has no pair to compare, so the two pair checks would say nothing.
+  const shown = audit.pairs === 0 ? checks.filter((check) => !check.pair) : checks;
 
   return (
     <aside className={styles.panel} aria-live="polite">
@@ -60,7 +68,7 @@ export function AuditPanel({ audit, songsPerCard }: Props) {
       </header>
 
       <ul className={styles.list}>
-        {checks.map((check) => (
+        {shown.map((check) => (
           <li key={check.label} className={check.failed ? styles.itemFail : styles.item}>
             <span className={styles.mark} aria-hidden>
               {check.failed ? "×" : "✓"}

@@ -21,22 +21,36 @@ export class PlaylistError extends Error {
   }
 }
 
-const ID = "([A-Za-z0-9]{22})";
-const PATTERNS = [
-  new RegExp("spotify\\.com/(?:intl-[a-z]{2}/)?playlist/" + ID),
-  new RegExp("^spotify:playlist:" + ID + "$"),
-  new RegExp("^" + ID + "$"),
-];
+/** Spotify collections whose embed page lists their tracks the same way. */
+export type SourceKind = "playlist" | "album";
 
-/** Accepts a share link, a spotify: URI, or a bare playlist id. */
-export function extractPlaylistId(input: string): string {
+export interface SpotifySource {
+  readonly kind: SourceKind;
+  readonly id: string;
+}
+
+const ID = "([A-Za-z0-9]{22})";
+const SHARE_LINK = new RegExp("spotify\\.com/(?:intl-[a-z]{2}/)?(playlist|album)/" + ID);
+const PATTERNS = [SHARE_LINK, new RegExp("^spotify:(playlist|album):" + ID + "$")];
+const BARE_ID = new RegExp("^" + ID + "$");
+
+/** Accepts a playlist or album share link, a spotify: URI, or a bare playlist id. */
+export function extractSource(input: string): SpotifySource {
   const value = input.trim();
   for (const pattern of PATTERNS) {
     const match = pattern.exec(value);
-    if (match?.[1]) return match[1];
+    if (match?.[1] && match[2]) return { kind: match[1] as SourceKind, id: match[2] };
   }
-  throw new PlaylistError("INVALID_URL", "Ese link no parece ser de una playlist de Spotify.");
+  const bare = BARE_ID.exec(value);
+  if (bare?.[1]) return { kind: "playlist", id: bare[1] };
+  throw new PlaylistError(
+    "INVALID_URL",
+    "Ese link no parece ser de una playlist o un álbum de Spotify.",
+  );
 }
+
+/** The embed page lists at most this many tracks, whatever the playlist's length. */
+export const EMBED_TRACK_LIMIT = 100;
 
 interface EmbedTrack {
   readonly title?: string;
@@ -80,18 +94,19 @@ export function parsePlaylistPage(html: string, id: string): Playlist {
 
   const entity = payload.props?.pageProps?.state?.data?.entity;
   if (!entity) {
-    throw new PlaylistError("NOT_FOUND", "Esa playlist es privada o no existe.");
+    throw new PlaylistError("NOT_FOUND", "Ese link es privado o no existe.");
   }
 
   const songs = (entity.trackList ?? [])
     .map((track) => ({
-      title: cleanTitle(track.title ?? ""),
-      artist: (track.subtitle ?? "").trim(),
+      // Spotify joins artists with non-breaking spaces, which would keep a long list from wrapping.
+      title: cleanTitle((track.title ?? "").replace(/\u00a0/g, " ")),
+      artist: (track.subtitle ?? "").replace(/\u00a0/g, " ").trim(),
     }))
     .filter((song) => song.title.length > 0);
 
   if (songs.length === 0) {
-    throw new PlaylistError("EMPTY", "Esa playlist no tiene canciones.");
+    throw new PlaylistError("EMPTY", "Ese link no tiene canciones.");
   }
 
   return {
@@ -102,13 +117,32 @@ export function parsePlaylistPage(html: string, id: string): Playlist {
   };
 }
 
+const HEADERS = { "user-agent": "Mozilla/5.0 (compatible; music-bingo)" };
+
+/** Short links the mobile app shares, which land on the full playlist URL. */
+const SHORT_LINK = /^https?:\/\/(?:spotify\.link|spotify\.app\.link)\/\S+$/;
+
+async function resolveSource(input: string, fetchImpl: typeof fetch): Promise<SpotifySource> {
+  const value = input.trim();
+  if (!SHORT_LINK.test(value)) return extractSource(value);
+
+  try {
+    const response = await fetchImpl(value, { headers: HEADERS });
+    const landing = SHARE_LINK.exec(response.url) ?? SHARE_LINK.exec(await response.text());
+    if (landing?.[1] && landing[2]) return { kind: landing[1] as SourceKind, id: landing[2] };
+  } catch {
+    // An unreachable short link reads as an invalid one.
+  }
+  return extractSource(value);
+}
+
 export async function fetchPlaylist(
   input: string,
   fetchImpl: typeof fetch = fetch,
 ): Promise<Playlist> {
-  const id = extractPlaylistId(input);
-  const response = await fetchImpl("https://open.spotify.com/embed/playlist/" + id, {
-    headers: { "user-agent": "Mozilla/5.0 (compatible; music-bingo)" },
+  const { kind, id } = await resolveSource(input, fetchImpl);
+  const response = await fetchImpl("https://open.spotify.com/embed/" + kind + "/" + id, {
+    headers: HEADERS,
   });
   if (!response.ok) {
     throw new PlaylistError("NOT_FOUND", "Spotify respondió " + response.status + " para ese link.");

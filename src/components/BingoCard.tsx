@@ -1,4 +1,5 @@
 import type { Card, Song } from "@/core";
+import type { Design } from "@/lib/designs";
 import type { Palette } from "@/lib/palettes";
 
 import styles from "./BingoCard.module.css";
@@ -12,17 +13,19 @@ export interface CardTexts {
 interface Props {
   readonly card: Card;
   readonly palette: Palette;
+  readonly design: Design;
   readonly texts: CardTexts;
 }
 
-/** Long titles step down a size so they still fit the cell at four columns. */
+/** Long titles, or a long word that can't wrap, step down a size to fit the cell at four columns. */
 function titleClass(title: string): string {
-  if (title.length <= 15) return styles.titleLarge as string;
-  if (title.length <= 24) return styles.titleMedium as string;
+  const longestWord = Math.max(...title.split(/\s+/).map((word) => word.length));
+  if (title.length <= 15 && longestWord <= 10) return styles.titleLarge as string;
+  if (title.length <= 24 && longestWord <= 12) return styles.titleMedium as string;
   return styles.titleSmall as string;
 }
 
-export function BingoCard({ card, palette, texts }: Props) {
+export function BingoCard({ card, palette, design, texts }: Props) {
   const style = {
     "--border": palette.border,
     "--cell": palette.cell,
@@ -35,7 +38,7 @@ export function BingoCard({ card, palette, texts }: Props) {
   } as React.CSSProperties;
 
   return (
-    <article className={styles.card} style={style}>
+    <article className={styles.card} style={style} data-design={design}>
       <header className={styles.header}>
         {texts.occasion ? <p className={styles.occasion}>{texts.occasion}</p> : null}
         <h2 className={styles.headline}>{texts.headline}</h2>
