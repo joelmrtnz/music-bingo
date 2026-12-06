@@ -75,11 +75,11 @@ export function ControlPanel({
 }: Props) {
   return (
     <form className={styles.panel} onSubmit={(event) => event.preventDefault()}>
-      <fieldset className={styles.group}>
-        <legend className={styles.legend}>
+      <section className={styles.group}>
+        <h2 className={styles.legend}>
           <span className={styles.step}>1</span>
           Elegí las canciones
-        </legend>
+        </h2>
 
         <div className={styles.tabs} role="tablist" aria-label="Origen de las canciones">
           <button
@@ -144,13 +144,13 @@ export function ControlPanel({
             Spotify comparte hasta {EMBED_TRACK_LIMIT} canciones por link.
           </p>
         ) : null}
-      </fieldset>
+      </section>
 
-      <fieldset className={styles.group}>
-        <legend className={styles.legend}>
+      <section className={styles.group}>
+        <h2 className={styles.legend}>
           <span className={styles.step}>2</span>
           Elegí el tablero
-        </legend>
+        </h2>
 
         <div className={styles.options}>
           {SIZES.map((size) => (
@@ -237,13 +237,13 @@ export function ControlPanel({
                   " cartones distintos."}
           </p>
         ) : null}
-      </fieldset>
+      </section>
 
-      <fieldset className={styles.group}>
-        <legend className={styles.legend}>
+      <section className={styles.group}>
+        <h2 className={styles.legend}>
           <span className={styles.step}>3</span>
           Diseñá el cartón
-        </legend>
+        </h2>
 
         <div className={styles.options} role="radiogroup" aria-label="Estilo de los cartones">
           {DESIGN_CHOICES.map((choice) => (
@@ -305,7 +305,7 @@ export function ControlPanel({
             onChange={(event) => onChange("footnote", event.target.value)}
           />
         </label>
-      </fieldset>
+      </section>
 
       <div className={styles.actions}>
         <button

@@ -5,19 +5,13 @@
 }
 
 .group {
-  margin: 0;
-  padding: 0;
-  border: 0;
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
 
-/* A floated legend is laid out as a normal flex item, so the group's gap applies to it. */
 .legend {
-  float: left;
-  width: 100%;
-  padding: 0;
+  margin: 0;
   font-family: var(--font-display), Georgia, serif;
   font-size: 22px;
   font-weight: 600;
